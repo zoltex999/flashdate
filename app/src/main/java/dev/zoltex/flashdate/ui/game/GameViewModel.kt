@@ -70,7 +70,7 @@ class GameViewModel(private val flashdate: Flashdate) : ViewModel() {
                 val truth = photo.date
                 val attempt = state.guesses.size + 1
                 val gap = Dates.gapDays(guess, truth)
-                val score = Score.of(Dates.ageDays(truth, LocalDate.now()), gap, attempt)
+                val score = Score.of(truth, guess, Dates.ageDays(truth, LocalDate.now()), attempt)
                 val next = state.copy(
                     guesses = state.guesses + guess,
                     verdicts = state.verdicts + Dates.verdict(guess, truth),

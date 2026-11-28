@@ -1,37 +1,51 @@
 package dev.zoltex.flashdate.domain
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ScoreTest {
+    private fun date(text: String) = LocalDate.parse(text)
+
     @Test
-    fun threeMonthsOldPhotoMissedBySevenDaysScores79() {
-        assertEquals(79, Score.of(ageDays = 90, gapDays = 7, attempt = 1))
+    fun threeMonthsOldPhotoMissedBySevenDaysInSameMonthScores92() {
+        assertEquals(92, Score.of(date("2026-08-14"), date("2026-08-21"), ageDays = 90, attempt = 1))
     }
 
     @Test
-    fun oneYearOldPhotoMissedByThirtyDaysScores58() {
-        assertEquals(58, Score.of(ageDays = 365, gapDays = 30, attempt = 1))
+    fun oneYearOldPhotoMissedByThirtyDaysInSameMonthScores83() {
+        assertEquals(83, Score.of(date("2025-08-01"), date("2025-08-31"), ageDays = 365, attempt = 1))
     }
 
     @Test
-    fun eightYearsOldPhotoMissedByThirtyDaysScores93() {
-        assertEquals(93, Score.of(ageDays = 2920, gapDays = 30, attempt = 1))
+    fun oneYearOldPhotoMissedByThirtyDaysInOtherMonthScores73() {
+        assertEquals(73, Score.of(date("2025-07-20"), date("2025-08-19"), ageDays = 365, attempt = 1))
     }
 
     @Test
-    fun eightYearsOldPhotoMissedByOneYearScores43() {
-        assertEquals(43, Score.of(ageDays = 2920, gapDays = 365, attempt = 1))
+    fun eightYearsOldPhotoMissedByThirtyDays() {
+        assertEquals(98, Score.of(date("2018-08-01"), date("2018-08-31"), ageDays = 2920, attempt = 1))
+        assertEquals(88, Score.of(date("2018-07-20"), date("2018-08-19"), ageDays = 2920, attempt = 1))
     }
 
     @Test
-    fun secondAttemptKeeps85Percent() {
-        assertEquals(49, Score.of(ageDays = 365, gapDays = 30, attempt = 2))
+    fun eightYearsOldPhotoMissedByOneYear() {
+        assertEquals(56, Score.of(date("2018-08-14"), date("2019-08-14"), ageDays = 2920, attempt = 1))
+        assertEquals(46, Score.of(date("2019-03-01"), date("2020-02-29"), ageDays = 2920, attempt = 1))
     }
 
     @Test
-    fun thirdAttemptKeeps70Percent() {
-        assertEquals(41, Score.of(ageDays = 365, gapDays = 30, attempt = 3))
+    fun monthAndYearBonusesAreIndependent() {
+        assertEquals(10, Score.bonus(date("2019-08-14"), date("2023-08-01")))
+        assertEquals(20, Score.bonus(date("2019-08-14"), date("2019-02-01")))
+        assertEquals(30, Score.bonus(date("2019-08-14"), date("2019-08-30")))
+        assertEquals(0, Score.bonus(date("2019-08-14"), date("2021-03-14")))
+    }
+
+    @Test
+    fun laterAttemptsKeepPenalizedShare() {
+        assertEquals(71, Score.of(date("2025-08-01"), date("2025-08-31"), ageDays = 365, attempt = 2))
+        assertEquals(58, Score.of(date("2025-08-01"), date("2025-08-31"), ageDays = 365, attempt = 3))
     }
 
     @Test
@@ -43,18 +57,23 @@ class ScoreTest {
 
     @Test
     fun exactDateAlwaysScores100() {
-        assertEquals(100, Score.of(ageDays = 400, gapDays = 0, attempt = 1))
-        assertEquals(100, Score.of(ageDays = 400, gapDays = 0, attempt = 3))
+        assertEquals(100, Score.of(date("2024-05-03"), date("2024-05-03"), ageDays = 400, attempt = 1))
+        assertEquals(100, Score.of(date("2024-05-03"), date("2024-05-03"), ageDays = 400, attempt = 3))
     }
 
     @Test
-    fun toleranceIsBoundedBetween30And730Days() {
-        assertEquals(37, Score.of(ageDays = 10, gapDays = 30, attempt = 1))
-        assertEquals(37, Score.of(ageDays = 20000, gapDays = 730, attempt = 1))
+    fun nearMissNeverReaches100() {
+        assertEquals(99, Score.of(date("2018-08-14"), date("2018-08-15"), ageDays = 2920, attempt = 1))
     }
 
     @Test
-    fun hugeGapFallsToZero() {
-        assertEquals(0, Score.of(ageDays = 100, gapDays = 5000, attempt = 1))
+    fun toleranceIsBoundedBetween60And1460Days() {
+        assertEquals(42.46, Score.proximity(ageDays = 10, gapDays = 30), 0.01)
+        assertEquals(25.75, Score.proximity(ageDays = 20000, gapDays = 1460), 0.01)
+    }
+
+    @Test
+    fun farOffGuessScoresAlmostNothing() {
+        assertEquals(2, Score.of(date("2025-01-10"), date("2026-02-14"), ageDays = 365, attempt = 1))
     }
 }

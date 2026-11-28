@@ -73,13 +73,26 @@ Au premier lancement, l'app demande la langue : English (par défaut), Deutsch o
 
 Après chaque essai, un seul indice s'affiche pour la date entière : TROP TÔT si ta date est avant la vraie, TROP TARD si elle est après. À la révélation, la ligne sous le score rappelle l'indice de chaque essai.
 
-Le score dépend de l'écart en jours entre ta date et la vraie date, et de l'âge de la photo :
+Le score additionne une part de proximité et deux bonus :
 
 ```
-T = âge_jours × 0,15, borné entre 30 et 730
-score = round(100 × e^(−écart_jours / T))
+T = âge_jours × 0,3, borné entre 60 et 1 460
+proximité = 70 × e^(−écart_jours / T)
+bonne année = +20
+bon mois = +10 (même mois, quelle que soit l'année)
+score = round(proximité + bonus), plafonné à 99
 ```
 
-Plus la photo est vieille, plus la tolérance est grande. Exemples : photo de 3 mois, 7 jours d'écart, 79 points. Photo d'un an, 30 jours d'écart, 58 points. Photo de 8 ans, 30 jours d'écart, 93 points. Photo de 8 ans, un an d'écart, 43 points.
+Seule la date exacte vaut 100. Plus la photo est vieille, plus la tolérance est grande. Le bon mois compte même si l'année est fausse : reconnaître un Noël ou un été rapporte déjà des points.
+
+| Photo | Ta date | Score |
+|---|---|---|
+| 3 mois | 7 jours d'écart, même mois | 92 |
+| 1 an | 30 jours d'écart, même mois | 83 |
+| 1 an | 30 jours d'écart, mois voisin | 73 |
+| 8 ans | 30 jours d'écart, même mois | 98 |
+| 8 ans | un an d'écart, même mois | 56 |
+| 8 ans | un an d'écart, autre mois | 46 |
+| 1 an | 400 jours d'écart, autre mois | 2 |
 
 Après un essai, tu peux garder le score ou retenter. Pénalité selon l'essai gardé : ×1 au premier, ×0,85 au deuxième, ×0,7 au troisième. Le troisième essai est final, et une date exacte termine la partie tout de suite avec 100.
