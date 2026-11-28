@@ -20,9 +20,15 @@ android {
         versionName = "1.0"
     }
 
+    androidResources {
+        localeFilters += listOf("en", "de", "fr")
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 
@@ -54,10 +60,10 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.navigation.compose)
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
     implementation(libs.exifinterface)
     implementation(libs.coroutines.android)
+    implementation(libs.profileinstaller)
     testImplementation(libs.junit)
 }
