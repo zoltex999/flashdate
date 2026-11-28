@@ -1,0 +1,80 @@
+# Flashdate
+
+Flashdate tire une photo de ta galerie et tu dois deviner quand elle a été prise : jour, mois et année, avec trois roues. Tu as 3 essais maximum, et tu obtiens un score sur 100.
+
+L'app est 100 % hors ligne. Elle ne déclare pas la permission INTERNET, ne copie aucune photo et n'envoie rien : l'index et l'historique restent dans une base Room sur le téléphone, et la sauvegarde Android est désactivée.
+
+## Installation sur un téléphone Android
+
+### Avec un câble USB
+
+1. Active les options de développement : Paramètres > À propos du téléphone > Informations sur le logiciel, puis tape 7 fois sur Numéro de version.
+2. Dans Paramètres > Options de développement, active le Débogage USB.
+3. Branche le téléphone au PC et accepte l'empreinte RSA qui s'affiche sur l'écran.
+4. Depuis le dossier du projet, dans PowerShell :
+
+```powershell
+adb install -r Flashdate.apk
+```
+
+### Sans câble
+
+1. Copie `Flashdate.apk` sur le téléphone (Drive, clé USB, Quick Share…).
+2. Ouvre-le dans l'app Mes fichiers.
+3. Autorise « Installer des applis inconnues » pour Mes fichiers quand Android le demande, puis installe.
+
+### Recompiler l'APK
+
+Il faut le JDK 17 ou plus récent et le SDK Android (plateforme 37.2). Si `JAVA_HOME` pointe vers un JDK cassé, donne-lui une valeur juste pour la session :
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot"
+```
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+L'APK est produit dans `app\build\outputs\apk\debug\app-debug.apk`.
+
+## Permissions
+
+| Permission | Pourquoi |
+|---|---|
+| `READ_MEDIA_IMAGES` | Lire les photos de la galerie (Android 13 et plus) |
+| `READ_MEDIA_VISUAL_USER_SELECTED` | Accès limité aux photos que tu choisis (Android 14 et plus) |
+| `READ_EXTERNAL_STORAGE` | Lire les photos sur Android 12 et moins |
+| `VIBRATE` | Retour haptique des roues et du score |
+
+Si tu refuses l'accès, l'écran « PAS D'ACCÈS AUX PHOTOS » ouvre les réglages de l'app. En accès limité, tu peux continuer avec les photos choisies ou en autoriser d'autres.
+
+## Quelles photos sont tirées
+
+- Seulement les photos locales de MediaStore qui ont une date EXIF `DateTimeOriginal` et une marque ou un modèle d'appareil (HEIC compris).
+- Exclues d'office : PNG, GIF, WebP, et les dossiers Screenshots, Screen recordings, Download, WhatsApp, Telegram, Snapchat, Instagram, Messenger. Les dates avant 1990 ou dans le futur sont ignorées.
+- Les photos prises à moins de 10 minutes d'écart forment un moment : seule la plus grande résolution est gardée. Les quasi-doublons d'une même journée (dHash 64 bits, distance de Hamming ≤ 8) sont filtrés.
+- Le tirage favorise les vieilles photos : poids = min(âge en jours / 90, 40)^0,6. Il évite les répétitions : ×0,25 si le mois et l'année sont ceux d'une des 10 dernières parties, ×0,5 si l'année est celle de la partie précédente, ×0,3 si la photo a été jouée dans les 20 dernières parties. Jamais la même photo deux fois de suite.
+- Il faut au moins 15 photos éligibles pour jouer.
+
+## Réglages
+
+- **Albums** : active ou coupe chaque dossier qui contient des photos éligibles.
+- **Âge minimum** : 1 mois, 3 mois (par défaut), 6 mois, 1 an ou 2 ans.
+- **Vibrations** : coupe le retour haptique.
+- **Indices** : coupe les indices entre les essais.
+- **Tout effacer** : supprime l'historique et les stats, et remet les réglages par défaut.
+
+## Le score
+
+Après chaque essai, chaque roue affiche un indice : chevron haut, la vraie valeur est plus tard ; chevron bas, plus tôt ; coche, c'est bon. Le jour, le mois et l'année sont comparés séparément.
+
+Le score dépend de l'écart en jours entre ta date et la vraie date, et de l'âge de la photo :
+
+```
+T = âge_jours × 0,15, borné entre 30 et 730
+score = round(100 × e^(−écart_jours / T))
+```
+
+Plus la photo est vieille, plus la tolérance est grande. Exemples : photo de 3 mois, 7 jours d'écart, 79 points. Photo d'un an, 30 jours d'écart, 58 points. Photo de 8 ans, 30 jours d'écart, 93 points. Photo de 8 ans, un an d'écart, 43 points.
+
+Après un essai, tu peux garder le score ou retenter. Pénalité selon l'essai gardé : ×1 au premier, ×0,85 au deuxième, ×0,7 au troisième. Le troisième essai est final, et une date exacte termine la partie tout de suite avec 100.

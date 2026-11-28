@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="neon_black">#FF000000</color>
+    <color name="neon_accent">#FFFF4F8A</color>
+
+    <style name="Theme.Flashdate" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/neon_black</item>
+        <item name="android:colorBackground">@color/neon_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
