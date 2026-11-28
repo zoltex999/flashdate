@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
     private var access by mutableStateOf(Access.NONE)
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        flashdate.settings.update { it.copy(asked = true) }
+        flashdate.settings.update { it.copy(permissionAsked = true) }
         refreshAccess()
     }
 

@@ -100,7 +100,7 @@ fun FakePhoto(seed: Int, modifier: Modifier = Modifier, colorFilter: ColorFilter
             }
         },
     ) {
-        when (Math.floorMod(seed, 4)) {
+        when (seed.mod(4)) {
             0 -> beach()
             1 -> mountains()
             2 -> city()

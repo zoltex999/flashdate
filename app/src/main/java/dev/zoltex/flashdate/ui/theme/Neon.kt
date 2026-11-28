@@ -45,11 +45,6 @@ val DisplayFont = FontFamily(
 val BodyFont = FontFamily(
     Font(
         R.font.inter_tight_variable,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
-    ),
-    Font(
-        R.font.inter_tight_variable,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(FontVariation.weight(700)),
     ),
@@ -69,10 +64,10 @@ fun display(size: TextUnit, color: Color = Neon.Ink) = TextStyle(
     lineHeightStyle = CenteredLines,
 )
 
-fun body(size: TextUnit, color: Color = Neon.Mute, weight: FontWeight = FontWeight.Bold) = TextStyle(
+fun body(size: TextUnit, color: Color = Neon.Mute) = TextStyle(
     color = color,
     fontFamily = BodyFont,
-    fontWeight = weight,
+    fontWeight = FontWeight.Bold,
     fontSize = size,
     lineHeight = 1.35.em,
     lineHeightStyle = CenteredLines,

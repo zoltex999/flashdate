@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +23,8 @@ import dev.zoltex.flashdate.ui.components.IconTap
 import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
+
+val PhotoShape = RoundedCornerShape(18.dp)
 
 @Composable
 fun Screen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

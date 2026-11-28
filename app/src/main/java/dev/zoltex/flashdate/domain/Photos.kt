@@ -52,7 +52,7 @@ object Curation {
             kept
         }.sortedBy { it.takenAt }
 
-    fun hamming(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
+    fun hamming(a: Long, b: Long): Int = (a xor b).countOneBits()
 
     fun dHash(gray: IntArray): Long {
         require(gray.size == 72)

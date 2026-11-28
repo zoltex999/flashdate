@@ -44,7 +44,7 @@ private val afterFirst = guessing.copy(
     phase = Phase.AFTER,
     guesses = listOf(LocalDate.of(2020, 6, 3)),
     verdicts = listOf(Verdict.TOO_LATE),
-    pending = 48,
+    pendingScore = 48,
 )
 
 private val revealed = guessing.copy(

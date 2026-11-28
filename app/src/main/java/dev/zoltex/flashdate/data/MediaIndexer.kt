@@ -16,6 +16,9 @@ import dev.zoltex.flashdate.domain.Curation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,29 +52,23 @@ class MediaIndexer(private val context: Context, private val dao: PhotoDao) {
     )
 
     private val mutex = Mutex()
-    private val _indexing = MutableStateFlow(false)
-    private val _visible = MutableStateFlow(0)
-    val indexing: StateFlow<Boolean> = _indexing.asStateFlow()
-    val visible: StateFlow<Int> = _visible.asStateFlow()
+    private val inspection = Dispatchers.IO.limitedParallelism(4)
+    private val _galleryCount = MutableStateFlow(0)
+    val galleryCount: StateFlow<Int> = _galleryCount.asStateFlow()
 
     suspend fun sync() = mutex.withLock {
         withContext(Dispatchers.IO) {
-            _indexing.value = true
-            try {
-                val rows = queryGallery()
-                val known = dao.stamps().associate { it.id to it.modified }
-                val present = rows.mapTo(HashSet()) { it.id }
-                known.keys.filter { it !in present }.chunked(500).forEach { dao.delete(it) }
-                rows.filter { known[it.id] != it.modified }
-                    .sortedByDescending { it.modified }
-                    .chunked(24)
-                    .forEach { chunk ->
-                        ensureActive()
-                        dao.upsert(chunk.map(::inspect))
-                    }
-            } finally {
-                _indexing.value = false
-            }
+            val rows = queryGallery()
+            val known = dao.stamps().associate { it.id to it.modified }
+            val present = rows.mapTo(HashSet()) { it.id }
+            known.keys.filter { it !in present }.chunked(500).forEach { dao.delete(it) }
+            rows.filter { known[it.id] != it.modified }
+                .sortedByDescending { it.modified }
+                .chunked(96)
+                .forEach { chunk ->
+                    ensureActive()
+                    dao.upsert(coroutineScope { chunk.map { async(inspection) { inspect(it) } }.awaitAll() })
+                }
         }
     }
 
@@ -110,7 +107,7 @@ class MediaIndexer(private val context: Context, private val dao: PhotoDao) {
         )
         val rows = ArrayList<GalleryRow>()
         context.contentResolver.query(GALLERY, projection, null, null, null)?.use { cursor ->
-            _visible.value = cursor.count
+            _galleryCount.value = cursor.count
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
             val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
             val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.RELATIVE_PATH)

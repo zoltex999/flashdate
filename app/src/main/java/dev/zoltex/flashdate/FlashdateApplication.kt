@@ -10,6 +10,5 @@ class FlashdateApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         flashdate = Flashdate(this)
-        flashdate.watchGallery()
     }
 }

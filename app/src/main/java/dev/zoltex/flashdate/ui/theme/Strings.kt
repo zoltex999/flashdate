@@ -56,8 +56,8 @@ class Strings(
     val photosOf15: (Int) -> String,
     val attempts: (Int) -> String,
     val days: (Long) -> String,
-    val shareText: (Int, Int, Long) -> String,
-    val stamp: (LocalDate, List<String>) -> List<String>,
+    val shareGap: String,
+    val daySuffix: String,
     val quitGame: String,
     val back: String,
     val close: String,
@@ -83,7 +83,9 @@ class Strings(
         Verdict.EXACT -> exact
     }
 
-    fun stampWords(date: LocalDate) = stamp(date, monthsLong)
+    fun stampWords(date: LocalDate) = listOf("${date.dayOfMonth}$daySuffix", monthsLong[date.monthValue - 1], date.year.toString())
+
+    fun shareText(score: Int, tries: Int, gap: Long) = "Flashdate $score/100 · ${attempts(tries)} · ${days(gap)} $shareGap"
 
     fun keep(score: Int) = "$keepPrefix $score"
 }
@@ -138,8 +140,8 @@ val English = Strings(
     photosOf15 = { "$it PHOTOS OF 15" },
     attempts = { if (it > 1) "$it tries" else "$it try" },
     days = { if (it > 1) "$it days" else "$it day" },
-    shareText = { score, tries, gap -> "Flashdate $score/100 · ${if (tries > 1) "$tries tries" else "$tries try"} · ${if (gap > 1) "$gap days" else "$gap day"} off" },
-    stamp = { date, months -> listOf(date.dayOfMonth.toString(), months[date.monthValue - 1], date.year.toString()) },
+    shareGap = "off",
+    daySuffix = "",
     quitGame = "Quit the game",
     back = "Back",
     close = "Close",
@@ -210,8 +212,8 @@ val German = Strings(
     photosOf15 = { "$it VON 15 FOTOS" },
     attempts = { if (it > 1) "$it Versuche" else "$it Versuch" },
     days = { if (it > 1) "$it Tage" else "$it Tag" },
-    shareText = { score, tries, gap -> "Flashdate $score/100 · ${if (tries > 1) "$tries Versuche" else "$tries Versuch"} · ${if (gap > 1) "$gap Tage" else "$gap Tag"} daneben" },
-    stamp = { date, months -> listOf("${date.dayOfMonth}.", months[date.monthValue - 1], date.year.toString()) },
+    shareGap = "daneben",
+    daySuffix = ".",
     quitGame = "Spiel verlassen",
     back = "Zurück",
     close = "Schließen",
@@ -282,8 +284,8 @@ val French = Strings(
     photosOf15 = { "$it PHOTOS SUR 15" },
     attempts = { if (it > 1) "$it essais" else "$it essai" },
     days = { if (it > 1) "$it jours" else "$it jour" },
-    shareText = { score, tries, gap -> "Flashdate $score/100 · ${if (tries > 1) "$tries essais" else "$tries essai"} · ${if (gap > 1) "$gap jours" else "$gap jour"} d'écart" },
-    stamp = { date, months -> listOf(date.dayOfMonth.toString(), months[date.monthValue - 1], date.year.toString()) },
+    shareGap = "d'écart",
+    daySuffix = "",
     quitGame = "Quitter la partie",
     back = "Retour",
     close = "Fermer",

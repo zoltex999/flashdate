@@ -87,10 +87,7 @@ fun DateWheels(
                     loop = true,
                     description = strings.month,
                     haptics = haptics,
-                    onSelected = { month ->
-                        val next = current.copy(month = month + 1)
-                        onChange(next.copy(day = Dates.clampDay(next.day, next.month, next.year)))
-                    },
+                    onSelected = { month -> onChange(current.copy(month = month + 1)) },
                     modifier = Modifier.weight(1.2f),
                 )
             }
@@ -101,10 +98,7 @@ fun DateWheels(
                     loop = false,
                     description = strings.year,
                     haptics = haptics,
-                    onSelected = { index ->
-                        val next = current.copy(year = yearList[index])
-                        onChange(next.copy(day = Dates.clampDay(next.day, next.month, next.year)))
-                    },
+                    onSelected = { index -> onChange(current.copy(year = yearList[index])) },
                     modifier = Modifier.weight(1f),
                 )
             }

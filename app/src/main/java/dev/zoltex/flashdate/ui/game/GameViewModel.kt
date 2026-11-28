@@ -25,7 +25,7 @@ data class GameUi(
     val phase: Phase = Phase.LOADING,
     val guesses: List<LocalDate> = emptyList(),
     val verdicts: List<Verdict> = emptyList(),
-    val pending: Int = 0,
+    val pendingScore: Int = 0,
     val score: Int = 0,
     val keptAttempt: Int = 0,
     val gapDays: Long = 0,
@@ -74,7 +74,7 @@ class GameViewModel(private val flashdate: Flashdate) : ViewModel() {
                 val next = state.copy(
                     guesses = state.guesses + guess,
                     verdicts = state.verdicts + Dates.verdict(guess, truth),
-                    pending = score,
+                    pendingScore = score,
                 )
                 if (gap == 0L || attempt == 3) finish(next, attempt) else _ui.value = next.copy(phase = Phase.AFTER)
             } finally {
@@ -147,11 +147,11 @@ class GameViewModel(private val flashdate: Flashdate) : ViewModel() {
                 trueDate = photo.date,
                 guesses = state.guesses,
                 keptAttempt = kept,
-                score = state.pending,
+                score = state.pendingScore,
                 gapDays = gap,
                 playedAt = System.currentTimeMillis(),
             ),
         )
-        _ui.value = state.copy(phase = Phase.REVEAL, score = state.pending, keptAttempt = kept, gapDays = gap)
+        _ui.value = state.copy(phase = Phase.REVEAL, score = state.pendingScore, keptAttempt = kept, gapDays = gap)
     }
 }

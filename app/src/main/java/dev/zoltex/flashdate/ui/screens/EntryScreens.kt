@@ -52,7 +52,8 @@ import dev.zoltex.flashdate.ui.theme.body
 import dev.zoltex.flashdate.ui.theme.display
 import dev.zoltex.flashdate.ui.theme.stringsFor
 
-private val PhotoShape = RoundedCornerShape(18.dp)
+
+private val HeroFilter = dimmedFilter(0.55f)
 
 @Composable
 fun LanguageScreen(selected: Language, onSelect: (Language) -> Unit, onContinue: () -> Unit) {
@@ -168,7 +169,7 @@ fun HomeScreen(
                 PhotoImage(
                     photoId = heroPhotoId,
                     description = "",
-                    colorFilter = dimmedFilter(0.55f),
+                    colorFilter = HeroFilter,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,7 +65,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val PhotoShape = RoundedCornerShape(18.dp)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -83,7 +81,7 @@ fun GameScreen(
 ) {
     val strings = LocalStrings.current
     var zoomed by rememberSaveable { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Neon.Background)) {
+    Box(Modifier.fillMaxSize()) {
         Screen {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconTap(Glyph.Close, strings.quitGame, onClose, Modifier.offset(x = (-13).dp))
@@ -122,7 +120,7 @@ fun GameScreen(
                 if (showHints) ui.verdicts.lastOrNull()?.let { VerdictLine(it) }
                 ButtonGrid(
                     listOf(
-                        ButtonSpec(strings.keep(ui.pending), ButtonKind.Secondary, onKeep),
+                        ButtonSpec(strings.keep(ui.pendingScore), ButtonKind.Secondary, onKeep),
                         ButtonSpec(strings.retry, ButtonKind.Primary, onRetry),
                     ),
                 )
@@ -182,7 +180,7 @@ fun RevealScreen(
             .collect { if (buzz) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
     }
 
-    Box(Modifier.fillMaxSize().background(Neon.Background)) {
+    Box(Modifier.fillMaxSize()) {
         Screen {
             Box(
                 Modifier
@@ -191,14 +189,8 @@ fun RevealScreen(
                     .clip(PhotoShape)
                     .background(Neon.Surface),
             ) {
-                val progress = develop.value
-                val stamp = strings.stampWords(photo.date)
-                PhotoImage(
-                    photoId = photo.id,
-                    description = strings.revealedPhoto,
-                    modifier = Modifier.fillMaxSize(),
-                    colorFilter = if (progress < 1f) dimmedFilter(0.2f + 0.8f * progress, progress) else null,
-                )
+                val stamp = remember(photo.id, strings) { strings.stampWords(photo.date) }
+                DevelopingPhoto(photo.id, strings.revealedPhoto, { develop.value })
                 DateStamp(
                     words = stamp,
                     modifier = Modifier
@@ -209,7 +201,7 @@ fun RevealScreen(
                     wordAlpha = { words[it].value },
                 )
             }
-            ScoreLine(counter.value.roundToInt(), ui.score)
+            ScoreLine({ counter.value.roundToInt() }, ui.score)
             VerdictTrail(ui.verdicts)
             ButtonGrid(
                 listOf(
@@ -224,7 +216,18 @@ fun RevealScreen(
 }
 
 @Composable
-fun ScoreLine(shown: Int, final: Int, modifier: Modifier = Modifier) {
+private fun DevelopingPhoto(photoId: Long, description: String, progress: () -> Float) {
+    val developed = progress()
+    PhotoImage(
+        photoId = photoId,
+        description = description,
+        modifier = Modifier.fillMaxSize(),
+        colorFilter = if (developed < 1f) dimmedFilter(0.2f + 0.8f * developed, developed) else null,
+    )
+}
+
+@Composable
+fun ScoreLine(shown: () -> Int, final: Int, modifier: Modifier = Modifier) {
     val description = LocalStrings.current.scoreOutOf(final)
     Row(
         modifier
@@ -233,7 +236,7 @@ fun ScoreLine(shown: Int, final: Int, modifier: Modifier = Modifier) {
             .clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
     ) {
-        BasicText(shown.toString(), style = display(84.sp, Neon.Accent), modifier = Modifier.alignByBaseline(), maxLines = 1)
+        BasicText(shown().toString(), style = display(84.sp, Neon.Accent), modifier = Modifier.alignByBaseline(), maxLines = 1)
         BasicText("/100", style = display(22.sp, Neon.Mute), modifier = Modifier.alignByBaseline(), maxLines = 1)
     }
 }

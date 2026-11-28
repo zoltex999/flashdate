@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,11 +62,11 @@ fun StatsScreen(summary: StatsSummary, onBack: () -> Unit) {
             Tile(strings.gap, "${summary.medianGap} ${strings.dayUnit}", Modifier.weight(1f), radius = 10.dp, valueSize = 22)
         }
         SectionLabel(strings.scores)
-        val most = (summary.buckets.maxOrNull() ?: 0).coerceAtLeast(1)
+        val most = summary.buckets.max().coerceAtLeast(1)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Stats.BUCKET_LABELS.forEachIndexed { index, label ->
-                val value = summary.buckets[index]
-                Bar(label, value.toString(), value / most.toFloat(), index < 3)
+                val count = summary.buckets[index]
+                Bar(label, count.toString(), count / most.toFloat(), index < 3)
             }
         }
         SectionLabel(strings.bestYears)
@@ -90,7 +90,7 @@ private fun Bar(label: String, value: String, fraction: Float, accent: Boolean) 
             if (fraction > 0f) {
                 Box(
                     Modifier
-                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                        .fillMaxWidth(fraction)
                         .height(14.dp)
                         .clip(RoundedCornerShape(3.dp))
                         .background(if (accent) Neon.Accent else Neon.Inactive),
@@ -110,6 +110,7 @@ fun sortHistory(games: List<GameRecord>, tab: Int): List<GameRecord> = when (tab
 @Composable
 fun HistoryScreen(games: List<GameRecord>, tab: Int, onTab: (Int) -> Unit, onOpen: (Long) -> Unit, onBack: () -> Unit) {
     val strings = LocalStrings.current
+    val sorted = remember(games, tab) { sortHistory(games, tab) }
     Screen {
         TitleBar(strings.history, onBack)
         TextTabs(strings.historyTabs, tab, onTab)
@@ -119,7 +120,7 @@ fun HistoryScreen(games: List<GameRecord>, tab: Int, onTab: (Int) -> Unit, onOpe
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.weight(1f),
         ) {
-            items(sortHistory(games, tab), key = { it.id }) { game -> Thumbnail(game) { onOpen(game.id) } }
+            items(sorted, key = { it.id }) { game -> Thumbnail(game) { onOpen(game.id) } }
         }
     }
 }
@@ -163,7 +164,7 @@ fun PlayedPhotoScreen(game: GameRecord, onBack: () -> Unit) {
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(PhotoShape)
                 .background(Neon.Surface),
         ) {
             PhotoImage(game.photoId, strings.playedPhoto, Modifier.fillMaxSize())
@@ -174,6 +175,6 @@ fun PlayedPhotoScreen(game: GameRecord, onBack: () -> Unit) {
                     .clearAndSetSemantics { contentDescription = stamp.joinToString(" ") },
             )
         }
-        ScoreLine(game.score, game.score)
+        ScoreLine({ game.score }, game.score)
     }
 }

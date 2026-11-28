@@ -12,7 +12,7 @@ data class Prefs(
     val vibrations: Boolean = true,
     val hints: Boolean = true,
     val excludedBuckets: Set<Long> = emptySet(),
-    val asked: Boolean = false,
+    val permissionAsked: Boolean = false,
     val limitedAccepted: Boolean = false,
     val language: Language = Language.EN,
     val languageChosen: Boolean = false,
@@ -21,6 +21,17 @@ data class Prefs(
 
     companion object {
         val MIN_AGE_MONTHS = listOf(1, 3, 6, 12, 24)
+
+        fun from(stored: Map<String, *>) = Prefs(
+            minAgeStep = (stored["minAgeStep"] as? Int ?: 1).coerceIn(0, MIN_AGE_MONTHS.lastIndex),
+            vibrations = stored["vibrations"] as? Boolean ?: true,
+            hints = stored["hints"] as? Boolean ?: true,
+            excludedBuckets = (stored["excludedBuckets"] as? Set<*>).orEmpty().mapNotNull { (it as? String)?.toLongOrNull() }.toSet(),
+            permissionAsked = stored["asked"] as? Boolean ?: false,
+            limitedAccepted = stored["limitedAccepted"] as? Boolean ?: false,
+            language = Language.entries.firstOrNull { it.name == stored["language"] } ?: Language.EN,
+            languageChosen = stored["languageChosen"] as? Boolean ?: false,
+        )
     }
 }
 
@@ -36,7 +47,7 @@ class SettingsStore(context: Context) {
             putBoolean("vibrations", next.vibrations)
             putBoolean("hints", next.hints)
             putStringSet("excludedBuckets", next.excludedBuckets.map(Long::toString).toSet())
-            putBoolean("asked", next.asked)
+            putBoolean("asked", next.permissionAsked)
             putBoolean("limitedAccepted", next.limitedAccepted)
             putString("language", next.language.name)
             putBoolean("languageChosen", next.languageChosen)
@@ -45,17 +56,8 @@ class SettingsStore(context: Context) {
     }
 
     fun reset() = update {
-        Prefs(asked = it.asked, limitedAccepted = it.limitedAccepted, language = it.language, languageChosen = it.languageChosen)
+        Prefs(permissionAsked = it.permissionAsked, limitedAccepted = it.limitedAccepted, language = it.language, languageChosen = it.languageChosen)
     }
 
-    private fun read() = Prefs(
-        minAgeStep = prefs.getInt("minAgeStep", 1).coerceIn(0, Prefs.MIN_AGE_MONTHS.lastIndex),
-        vibrations = prefs.getBoolean("vibrations", true),
-        hints = prefs.getBoolean("hints", true),
-        excludedBuckets = prefs.getStringSet("excludedBuckets", emptySet()).orEmpty().mapNotNull(String::toLongOrNull).toSet(),
-        asked = prefs.getBoolean("asked", false),
-        limitedAccepted = prefs.getBoolean("limitedAccepted", false),
-        language = Language.entries.firstOrNull { it.name == prefs.getString("language", null) } ?: Language.EN,
-        languageChosen = prefs.getBoolean("languageChosen", false),
-    )
+    private fun read() = Prefs.from(prefs.all)
 }

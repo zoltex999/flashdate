@@ -71,13 +71,10 @@ private val GATES = setOf(LANGUAGE, ONBOARDING, DENIED, LIMITED)
 
 private fun gateFor(access: Access, prefs: Prefs): String? = when {
     !prefs.languageChosen -> LANGUAGE
-    else -> accessGate(access, prefs)
-}
-
-private fun accessGate(access: Access, prefs: Prefs): String? = when (access) {
-    Access.FULL -> null
-    Access.PARTIAL -> if (prefs.limitedAccepted) null else LIMITED
-    Access.NONE -> if (prefs.asked) DENIED else ONBOARDING
+    access == Access.FULL -> null
+    access == Access.PARTIAL -> if (prefs.limitedAccepted) null else LIMITED
+    prefs.permissionAsked -> DENIED
+    else -> ONBOARDING
 }
 
 private fun NavHostController.reset(route: String) = navigate(route) {
@@ -96,12 +93,12 @@ fun FlashdateNav(
     val prefs by flashdate.settings.state.collectAsState()
     val pool by flashdate.pool.collectAsState()
     val games by flashdate.games.collectAsState()
-    val visible by flashdate.indexer.visible.collectAsState()
+    val galleryCount by flashdate.indexer.galleryCount.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val start = remember { gateFor(access, prefs) ?: HOME }
 
-    LaunchedEffect(access, prefs.asked, prefs.limitedAccepted, prefs.languageChosen) {
+    LaunchedEffect(access, prefs.permissionAsked, prefs.limitedAccepted, prefs.languageChosen) {
         val target = gateFor(access, prefs) ?: HOME
         val current = nav.currentDestination?.route ?: return@LaunchedEffect
         if (current != target && (current in GATES || target in GATES)) nav.reset(target)
@@ -141,18 +138,19 @@ fun FlashdateNav(
         composable(DENIED) { AccessDeniedScreen(onSettings = onOpenAppSettings) }
         composable(LIMITED) {
             AccessLimitedScreen(
-                count = visible,
+                count = galleryCount,
                 onContinue = { flashdate.settings.update { it.copy(limitedAccepted = true) } },
                 onAllow = onRequestPermission,
             )
         }
         composable(HOME) {
             var hero by rememberSaveable { mutableStateOf<Long?>(null) }
+            val average = remember(games) { if (games.isEmpty()) null else Stats.of(games).average }
             if (hero == null && pool.photos.isNotEmpty()) hero = pool.photos.random().id
             HomeScreen(
                 count = pool.photos.size,
                 lastScore = games.firstOrNull()?.score,
-                average = if (games.isEmpty()) null else Stats.of(games).average,
+                average = average,
                 heroPhotoId = hero,
                 onPlay = ::play,
                 onStats = { nav.navigate(STATS) },
@@ -173,8 +171,8 @@ fun FlashdateNav(
                     sharing = sharing,
                     onShare = { sharing = true },
                     onDismissShare = { sharing = false },
-                    onCopy = { copy(context, text) },
-                    onSend = { send(context, text) },
+                    onCopy = { copyToClipboard(context, text) },
+                    onSend = { shareByIntent(context, text) },
                     onHome = { nav.popBackStack() },
                     onReplay = {
                         sharing = false
@@ -195,7 +193,7 @@ fun FlashdateNav(
                 )
             }
         }
-        composable(STATS) { StatsScreen(Stats.of(games), onBack = { nav.popBackStack() }) }
+        composable(STATS) { StatsScreen(remember(games) { Stats.of(games) }, onBack = { nav.popBackStack() }) }
         composable(HISTORY) {
             var tab by rememberSaveable { mutableIntStateOf(0) }
             HistoryScreen(
@@ -268,11 +266,11 @@ fun FlashdateNav(
     }
 }
 
-private fun copy(context: Context, text: String) {
+private fun copyToClipboard(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Flashdate", text))
 }
 
-private fun send(context: Context, text: String) {
+private fun shareByIntent(context: Context, text: String) {
     val intent = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
         .putExtra(Intent.EXTRA_TEXT, text)
