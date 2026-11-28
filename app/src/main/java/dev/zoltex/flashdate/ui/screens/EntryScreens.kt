@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -23,6 +26,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -41,14 +45,58 @@ import dev.zoltex.flashdate.ui.components.LineIcon
 import dev.zoltex.flashdate.ui.components.NeonButton
 import dev.zoltex.flashdate.ui.components.PhotoImage
 import dev.zoltex.flashdate.ui.components.dimmedFilter
+import dev.zoltex.flashdate.ui.theme.Language
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.body
 import dev.zoltex.flashdate.ui.theme.display
+import dev.zoltex.flashdate.ui.theme.stringsFor
 
 private val PhotoShape = RoundedCornerShape(18.dp)
 
 @Composable
+fun LanguageScreen(selected: Language, onSelect: (Language) -> Unit, onContinue: () -> Unit) {
+    val strings = stringsFor(selected)
+    Screen {
+        Spacer(Modifier.height(40.dp))
+        BasicText(strings.languageTitle, style = display(54.sp), modifier = Modifier.semantics { heading() }, maxLines = 1)
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Language.entries.forEach { language ->
+                LanguageOption(language, language == selected) { onSelect(language) }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        NeonButton(strings.continueLabel, onContinue)
+    }
+}
+
+@Composable
+private fun LanguageOption(language: Language, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(if (selected) Neon.Accent else Neon.Secondary)
+            .then(if (selected) Modifier else Modifier.border(1.5.dp, Neon.SecondaryBorder, shape))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            language.label,
+            style = display(22.sp, if (selected) Neon.OnAccent else Neon.Ink),
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+        )
+        if (selected) LineIcon(Glyph.Check, Neon.OnAccent, Modifier.size(20.dp))
+    }
+}
+
+@Composable
 fun OnboardingScreen(onAllow: () -> Unit) {
+    val strings = LocalStrings.current
     Screen {
         Box(
             Modifier
@@ -65,15 +113,15 @@ fun OnboardingScreen(onAllow: () -> Unit) {
             Modifier.semantics(mergeDescendants = true) { heading() },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            listOf("DEVINE", "QUAND", "C'ÉTAIT").forEach { BasicText(it, style = display(54.sp), maxLines = 1) }
+            strings.tagline.forEach { BasicText(it, style = display(54.sp), maxLines = 1) }
         }
         Spacer(Modifier.weight(1f))
-        NeonButton("AUTORISER", onAllow)
+        NeonButton(strings.allow, onAllow)
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.FanCard(seed: Int, x: Dp, y: Dp, angle: Float, front: Boolean) {
+private fun BoxScope.FanCard(seed: Int, x: Dp, y: Dp, angle: Float, front: Boolean) {
     Box(
         Modifier
             .align(Alignment.TopCenter)
@@ -99,6 +147,7 @@ fun HomeScreen(
     onHistory: () -> Unit,
     onSettings: () -> Unit,
 ) {
+    val strings = LocalStrings.current
     Screen {
         BasicText(
             "FLASHDATE",
@@ -112,7 +161,7 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .clip(PhotoShape)
                 .background(Neon.Surface)
-                .clearAndSetSemantics { contentDescription = "$count photos" },
+                .clearAndSetSemantics { contentDescription = strings.photoCount(count) },
             contentAlignment = Alignment.Center,
         ) {
             if (heroPhotoId != null) {
@@ -131,19 +180,19 @@ fun HomeScreen(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 BasicText(groupedNumber(count), style = display(64.sp), maxLines = 1)
-                BasicText("PHOTOS", style = display(16.sp), maxLines = 1)
+                BasicText(strings.photos, style = display(16.sp), maxLines = 1)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tile("Dernière", lastScore?.toString() ?: "–", Modifier.weight(1f))
-            Tile("Moyenne", average?.toString() ?: "–", Modifier.weight(1f))
+            Tile(strings.last, lastScore?.toString() ?: "–", Modifier.weight(1f))
+            Tile(strings.average, average?.toString() ?: "–", Modifier.weight(1f))
         }
-        NeonButton("JOUER", onPlay, height = 64.dp, fontSize = 26.sp)
+        NeonButton(strings.play, onPlay, height = 64.dp, fontSize = 26.sp)
         ButtonGrid(
             listOf(
-                ButtonSpec("STATS", ButtonKind.Secondary, onStats),
-                ButtonSpec("HISTORIQUE", ButtonKind.Secondary, onHistory),
-                ButtonSpec("RÉGLAGES", ButtonKind.Secondary, onSettings),
+                ButtonSpec(strings.stats, ButtonKind.Secondary, onStats),
+                ButtonSpec(strings.history, ButtonKind.Secondary, onHistory),
+                ButtonSpec(strings.settings, ButtonKind.Secondary, onSettings),
             ),
         )
     }
@@ -189,26 +238,40 @@ fun StateScreen(glyph: Glyph, title: String, buttons: List<ButtonSpec>) {
 }
 
 @Composable
-fun AccessDeniedScreen(onSettings: () -> Unit) =
-    StateScreen(Glyph.Lock, "PAS D'ACCÈS AUX PHOTOS", listOf(ButtonSpec("RÉGLAGES", ButtonKind.Primary, onSettings)))
+fun AccessDeniedScreen(onSettings: () -> Unit) {
+    val strings = LocalStrings.current
+    StateScreen(Glyph.Lock, strings.noAccess, listOf(ButtonSpec(strings.settings, ButtonKind.Primary, onSettings)))
+}
 
 @Composable
-fun AccessLimitedScreen(count: Int, onContinue: () -> Unit, onAllow: () -> Unit) = StateScreen(
-    Glyph.Part,
-    "$count PHOTOS AUTORISÉES",
-    listOf(ButtonSpec("CONTINUER", ButtonKind.Secondary, onContinue), ButtonSpec("AUTORISER", ButtonKind.Primary, onAllow)),
-)
+fun AccessLimitedScreen(count: Int, onContinue: () -> Unit, onAllow: () -> Unit) {
+    val strings = LocalStrings.current
+    StateScreen(
+        Glyph.Part,
+        strings.allowedPhotos(count),
+        listOf(ButtonSpec(strings.continueLabel, ButtonKind.Secondary, onContinue), ButtonSpec(strings.allow, ButtonKind.Primary, onAllow)),
+    )
+}
 
 @Composable
-fun TooFewScreen(count: Int, onSettings: () -> Unit, onRetry: () -> Unit) = StateScreen(
-    Glyph.Few,
-    "$count PHOTOS SUR 15",
-    listOf(ButtonSpec("RÉGLAGES", ButtonKind.Secondary, onSettings), ButtonSpec("RÉESSAYER", ButtonKind.Primary, onRetry)),
-)
+fun TooFewScreen(count: Int, onSettings: () -> Unit, onRetry: () -> Unit) {
+    val strings = LocalStrings.current
+    StateScreen(
+        Glyph.Few,
+        strings.photosOf15(count),
+        listOf(ButtonSpec(strings.settings, ButtonKind.Secondary, onSettings), ButtonSpec(strings.tryAgain, ButtonKind.Primary, onRetry)),
+    )
+}
 
 @Composable
-fun TooRecentScreen(currentLabel: String, onKeep: () -> Unit, onOneMonth: () -> Unit) = StateScreen(
-    Glyph.Clock,
-    "PHOTOS TROP RÉCENTES",
-    listOf(ButtonSpec(currentLabel, ButtonKind.Secondary, onKeep), ButtonSpec("1 MOIS", ButtonKind.Primary, onOneMonth)),
-)
+fun TooRecentScreen(currentStep: Int, onKeep: () -> Unit, onOneMonth: () -> Unit) {
+    val strings = LocalStrings.current
+    StateScreen(
+        Glyph.Clock,
+        strings.tooRecent,
+        listOf(
+            ButtonSpec(strings.ageLabels[currentStep], ButtonKind.Secondary, onKeep),
+            ButtonSpec(strings.ageLabels[0], ButtonKind.Primary, onOneMonth),
+        ),
+    )
+}

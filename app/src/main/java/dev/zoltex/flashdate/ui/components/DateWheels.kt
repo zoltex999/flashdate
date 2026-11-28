@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import dev.zoltex.flashdate.domain.Dates
 import dev.zoltex.flashdate.domain.WheelDate
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,6 +63,7 @@ fun DateWheels(
     onChange: (WheelDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalStrings.current
     val days = Dates.daysInMonth(value.year, value.month)
     val yearList = remember(years) { years.toList() }
     val current by rememberUpdatedState(value)
@@ -72,7 +74,7 @@ fun DateWheels(
                     labels = remember(days) { (1..days).map(Int::toString) },
                     selected = value.day - 1,
                     loop = true,
-                    description = "Jour",
+                    description = strings.day,
                     haptics = haptics,
                     onSelected = { onChange(current.copy(day = it + 1)) },
                     modifier = Modifier.weight(0.8f),
@@ -80,10 +82,10 @@ fun DateWheels(
             }
             key(resetKey) {
                 Wheel(
-                    labels = Dates.MONTHS_SHORT,
+                    labels = strings.monthsShort,
                     selected = value.month - 1,
                     loop = true,
-                    description = "Mois",
+                    description = strings.month,
                     haptics = haptics,
                     onSelected = { month ->
                         val next = current.copy(month = month + 1)
@@ -97,7 +99,7 @@ fun DateWheels(
                     labels = remember(yearList) { yearList.map(Int::toString) },
                     selected = (value.year - years.first).coerceIn(0, yearList.lastIndex),
                     loop = false,
-                    description = "Année",
+                    description = strings.year,
                     haptics = haptics,
                     onSelected = { index ->
                         val next = current.copy(year = yearList[index])
@@ -127,6 +129,7 @@ private fun Wheel(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalStrings.current
     val count = labels.size
     val total = if (loop) count * LOOPS else count
     val state = rememberLazyListState(if (loop) count * (LOOPS / 2) + selected else selected)
@@ -174,8 +177,8 @@ private fun Wheel(
                 contentDescription = description
                 stateDescription = labels[centered % count]
                 customActions = listOf(
-                    CustomAccessibilityAction("Valeur suivante") { step(1) },
-                    CustomAccessibilityAction("Valeur précédente") { step(-1) },
+                    CustomAccessibilityAction(strings.nextValue) { step(1) },
+                    CustomAccessibilityAction(strings.previousValue) { step(-1) },
                 )
             },
     ) {

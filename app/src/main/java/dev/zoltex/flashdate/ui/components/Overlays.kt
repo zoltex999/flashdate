@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
 
@@ -83,7 +84,7 @@ fun ConfirmDialog(title: String, confirm: String, onConfirm: () -> Unit, onDismi
             BasicText(title, style = display(22.sp).copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
             ButtonGrid(
                 listOf(
-                    ButtonSpec("ANNULER", ButtonKind.Secondary, onDismiss),
+                    ButtonSpec(LocalStrings.current.cancel, ButtonKind.Secondary, onDismiss),
                     ButtonSpec(confirm, ButtonKind.Primary, onConfirm),
                 ),
             )
@@ -116,8 +117,8 @@ fun ShareSheet(score: Int, attempts: Int, gapDays: Long, onCopy: () -> Unit, onS
             ShareCard(score, attempts, gapDays)
             ButtonGrid(
                 listOf(
-                    ButtonSpec("COPIER", ButtonKind.Secondary, onCopy),
-                    ButtonSpec("ENVOYER", ButtonKind.Primary, onSend),
+                    ButtonSpec(LocalStrings.current.copy, ButtonKind.Secondary, onCopy),
+                    ButtonSpec(LocalStrings.current.send, ButtonKind.Primary, onSend),
                 ),
             )
         }
@@ -137,17 +138,11 @@ private fun ShareCard(score: Int, attempts: Int, gapDays: Long) {
     ) {
         BasicText(score.toString(), style = display(64.sp, Neon.OnAccent), maxLines = 1)
         Column(horizontalAlignment = Alignment.End) {
+            val strings = LocalStrings.current
             val style = display(15.sp, Neon.OnAccent)
             BasicText("FLASHDATE", style = style, maxLines = 1)
-            BasicText(attemptsLabel(attempts).uppercase(), style = style, maxLines = 1)
-            BasicText(daysLabel(gapDays).uppercase(), style = style, maxLines = 1)
+            BasicText(strings.attempts(attempts).uppercase(), style = style, maxLines = 1)
+            BasicText(strings.days(gapDays).uppercase(), style = style, maxLines = 1)
         }
     }
 }
-
-fun attemptsLabel(attempts: Int) = if (attempts > 1) "$attempts essais" else "$attempts essai"
-
-fun daysLabel(days: Long) = if (days > 1) "$days jours" else "$days jour"
-
-fun shareText(score: Int, attempts: Int, gapDays: Long) =
-    "Flashdate $score/100 · ${attemptsLabel(attempts)} · ${daysLabel(gapDays)} d'écart"

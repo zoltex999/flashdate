@@ -3,11 +3,11 @@ package dev.zoltex.flashdate.ui.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zoltex.flashdate.data.Flashdate
-import dev.zoltex.flashdate.domain.DateHints
 import dev.zoltex.flashdate.domain.Dates
 import dev.zoltex.flashdate.domain.GameRecord
 import dev.zoltex.flashdate.domain.IndexedPhoto
 import dev.zoltex.flashdate.domain.Score
+import dev.zoltex.flashdate.domain.Verdict
 import dev.zoltex.flashdate.domain.WheelDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -24,7 +24,7 @@ data class GameUi(
     val photo: IndexedPhoto? = null,
     val phase: Phase = Phase.LOADING,
     val guesses: List<LocalDate> = emptyList(),
-    val hints: List<DateHints> = emptyList(),
+    val verdicts: List<Verdict> = emptyList(),
     val pending: Int = 0,
     val score: Int = 0,
     val keptAttempt: Int = 0,
@@ -73,7 +73,7 @@ class GameViewModel(private val flashdate: Flashdate) : ViewModel() {
                 val score = Score.of(Dates.ageDays(truth, LocalDate.now()), gap, attempt)
                 val next = state.copy(
                     guesses = state.guesses + guess,
-                    hints = state.hints + Dates.hints(guess, truth),
+                    verdicts = state.verdicts + Dates.verdict(guess, truth),
                     pending = score,
                 )
                 if (gap == 0L || attempt == 3) finish(next, attempt) else _ui.value = next.copy(phase = Phase.AFTER)

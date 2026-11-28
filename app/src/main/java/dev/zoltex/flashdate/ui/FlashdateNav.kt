@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,7 +32,6 @@ import androidx.navigation.navArgument
 import dev.zoltex.flashdate.data.Flashdate
 import dev.zoltex.flashdate.data.Prefs
 import dev.zoltex.flashdate.domain.Stats
-import dev.zoltex.flashdate.ui.components.shareText
 import dev.zoltex.flashdate.ui.game.GameViewModel
 import dev.zoltex.flashdate.ui.game.Phase
 import dev.zoltex.flashdate.ui.screens.AccessDeniedScreen
@@ -39,6 +39,7 @@ import dev.zoltex.flashdate.ui.screens.AccessLimitedScreen
 import dev.zoltex.flashdate.ui.screens.GameScreen
 import dev.zoltex.flashdate.ui.screens.HistoryScreen
 import dev.zoltex.flashdate.ui.screens.HomeScreen
+import dev.zoltex.flashdate.ui.screens.LanguageScreen
 import dev.zoltex.flashdate.ui.screens.OnboardingScreen
 import dev.zoltex.flashdate.ui.screens.PlayedPhotoScreen
 import dev.zoltex.flashdate.ui.screens.RevealScreen
@@ -46,11 +47,14 @@ import dev.zoltex.flashdate.ui.screens.SettingsScreen
 import dev.zoltex.flashdate.ui.screens.StatsScreen
 import dev.zoltex.flashdate.ui.screens.TooFewScreen
 import dev.zoltex.flashdate.ui.screens.TooRecentScreen
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
+import dev.zoltex.flashdate.ui.theme.stringsFor
 import kotlinx.coroutines.launch
 
 enum class Access { NONE, PARTIAL, FULL }
 
+private const val LANGUAGE = "language"
 private const val ONBOARDING = "onboarding"
 private const val DENIED = "denied"
 private const val LIMITED = "limited"
@@ -63,9 +67,14 @@ private const val FEW = "few"
 private const val RECENT = "recent"
 private const val PLAYED = "played/{id}"
 private const val MIN_PHOTOS = 15
-private val GATES = setOf(ONBOARDING, DENIED, LIMITED)
+private val GATES = setOf(LANGUAGE, ONBOARDING, DENIED, LIMITED)
 
-private fun gateFor(access: Access, prefs: Prefs): String? = when (access) {
+private fun gateFor(access: Access, prefs: Prefs): String? = when {
+    !prefs.languageChosen -> LANGUAGE
+    else -> accessGate(access, prefs)
+}
+
+private fun accessGate(access: Access, prefs: Prefs): String? = when (access) {
     Access.FULL -> null
     Access.PARTIAL -> if (prefs.limitedAccepted) null else LIMITED
     Access.NONE -> if (prefs.asked) DENIED else ONBOARDING
@@ -92,7 +101,7 @@ fun FlashdateNav(
     val context = LocalContext.current
     val start = remember { gateFor(access, prefs) ?: HOME }
 
-    LaunchedEffect(access, prefs.asked, prefs.limitedAccepted) {
+    LaunchedEffect(access, prefs.asked, prefs.limitedAccepted, prefs.languageChosen) {
         val target = gateFor(access, prefs) ?: HOME
         val current = nav.currentDestination?.route ?: return@LaunchedEffect
         if (current != target && (current in GATES || target in GATES)) nav.reset(target)
@@ -107,6 +116,8 @@ fun FlashdateNav(
         nav.navigate(target) { launchSingleTop = true }
     }
 
+    val strings = stringsFor(prefs.language)
+    CompositionLocalProvider(LocalStrings provides strings) {
     NavHost(
         navController = nav,
         startDestination = start,
@@ -114,6 +125,18 @@ fun FlashdateNav(
         enterTransition = { fadeIn(tween(180)) },
         exitTransition = { fadeOut(tween(180)) },
     ) {
+        composable(LANGUAGE) {
+            var selected by rememberSaveable { mutableStateOf(prefs.language) }
+            LanguageScreen(
+                selected = selected,
+                onSelect = { selected = it },
+                onContinue = {
+                    val firstRun = !prefs.languageChosen
+                    flashdate.settings.update { it.copy(language = selected, languageChosen = true) }
+                    if (!firstRun) nav.popBackStack()
+                },
+            )
+        }
         composable(ONBOARDING) { OnboardingScreen(onAllow = onRequestPermission) }
         composable(DENIED) { AccessDeniedScreen(onSettings = onOpenAppSettings) }
         composable(LIMITED) {
@@ -143,7 +166,7 @@ fun FlashdateNav(
             var sharing by rememberSaveable { mutableStateOf(false) }
             if (ui.phase == Phase.EMPTY) LaunchedEffect(Unit) { nav.popBackStack() }
             if (ui.phase == Phase.REVEAL) {
-                val text = shareText(ui.score, ui.keptAttempt, ui.gapDays)
+                val text = strings.shareText(ui.score, ui.keptAttempt, ui.gapDays)
                 RevealScreen(
                     ui = ui,
                     haptics = prefs.vibrations,
@@ -203,6 +226,7 @@ fun FlashdateNav(
                 onMinAge = { step -> flashdate.settings.update { it.copy(minAgeStep = step) } },
                 onVibrations = { on -> flashdate.settings.update { it.copy(vibrations = on) } },
                 onHints = { on -> flashdate.settings.update { it.copy(hints = on) } },
+                onLanguage = { nav.navigate(LANGUAGE) },
                 onErase = { confirming = true },
                 onConfirmErase = {
                     confirming = false
@@ -227,12 +251,12 @@ fun FlashdateNav(
         }
         composable(RECENT) {
             var lowering by remember { mutableStateOf(false) }
-            val label = remember { prefs.minAgeLabel }
+            val step = remember { prefs.minAgeStep }
             if (lowering && prefs.minAgeMonths == 1 && pool.photos.size >= MIN_PHOTOS) {
                 LaunchedEffect(Unit) { nav.navigate(GAME) { popUpTo(HOME) } }
             }
             TooRecentScreen(
-                currentLabel = label,
+                currentStep = step,
                 onKeep = { nav.popBackStack() },
                 onOneMonth = {
                     lowering = true
@@ -240,6 +264,7 @@ fun FlashdateNav(
                 },
             )
         }
+    }
     }
 }
 

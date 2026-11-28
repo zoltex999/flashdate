@@ -62,11 +62,16 @@ Si tu refuses l'accès, l'écran « PAS D'ACCÈS AUX PHOTOS » ouvre les réglag
 - **Âge minimum** : 1 mois, 3 mois (par défaut), 6 mois, 1 an ou 2 ans.
 - **Vibrations** : coupe le retour haptique.
 - **Indices** : coupe les indices entre les essais.
-- **Tout effacer** : supprime l'historique et les stats, et remet les réglages par défaut.
+- **Langue** : English, Deutsch ou Français.
+- **Tout effacer** : supprime l'historique et les stats, et remet les réglages par défaut (la langue est gardée).
+
+## Langue
+
+Au premier lancement, l'app demande la langue : English (par défaut), Deutsch ou Français. Elle se change ensuite dans les réglages.
 
 ## Le score
 
-Après chaque essai, chaque roue affiche un indice : chevron haut, la vraie valeur est plus tard ; chevron bas, plus tôt ; coche, c'est bon. Le jour, le mois et l'année sont comparés séparément.
+Après chaque essai, un seul indice s'affiche pour la date entière : TROP TÔT si ta date est avant la vraie, TROP TARD si elle est après. À la révélation, la ligne sous le score rappelle l'indice de chaque essai.
 
 Le score dépend de l'écart en jours entre ta date et la vraie date, et de l'âge de la photo :
 

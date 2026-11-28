@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.body
 import dev.zoltex.flashdate.ui.theme.display
@@ -184,8 +185,24 @@ fun ToggleRow(title: String, checked: Boolean, onToggle: (Boolean) -> Unit, modi
 }
 
 @Composable
+fun ValueRow(title: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(title, style = body(13.sp, Neon.Ink), modifier = Modifier.weight(1f), maxLines = 1)
+        BasicText(value, style = display(14.sp, Neon.Accent), maxLines = 1)
+    }
+}
+
+@Composable
 fun StepSlider(step: Int, steps: Int, label: String, onStep: (Int) -> Unit, modifier: Modifier = Modifier) {
     val fraction by animateFloatAsState(step / (steps - 1f), tween(160), label = "slider")
+    val title = LocalStrings.current.minAge
     Canvas(
         modifier
             .fillMaxWidth()
@@ -198,7 +215,7 @@ fun StepSlider(step: Int, steps: Int, label: String, onStep: (Int) -> Unit, modi
                 detectHorizontalDragGestures { change, _ -> onStep(nearestStep(change.position.x, size.width.toFloat(), steps)) }
             }
             .semantics {
-                contentDescription = "Âge minimum"
+                contentDescription = title
                 stateDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(step.toFloat(), 0f..(steps - 1f), steps - 2)
                 setProgress { value ->
@@ -253,8 +270,9 @@ fun TextTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modif
 
 @Composable
 fun Pips(on: Int, modifier: Modifier = Modifier) {
+    val description = LocalStrings.current.attemptOf(on)
     Row(
-        modifier.semantics { contentDescription = "Essai $on sur 3" },
+        modifier.semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         repeat(3) { index ->

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.zoltex.flashdate.ui.components.Glyph
 import dev.zoltex.flashdate.ui.components.IconTap
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
 
@@ -38,7 +39,7 @@ fun Screen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
 @Composable
 fun TitleBar(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconTap(Glyph.Back, "Retour", onBack, Modifier.offset(x = (-13).dp))
+        IconTap(Glyph.Back, LocalStrings.current.back, onBack, Modifier.offset(x = (-13).dp))
         BasicText(title, style = display(22.sp), modifier = Modifier.offset(x = (-13).dp).semantics { heading() }, maxLines = 1)
     }
 }

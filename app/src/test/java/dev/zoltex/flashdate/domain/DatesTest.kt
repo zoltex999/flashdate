@@ -26,22 +26,23 @@ class DatesTest {
     }
 
     @Test
-    fun eachComponentIsComparedAlone() {
+    fun verdictComparesTheWholeDate() {
         val truth = LocalDate.of(2019, 8, 14)
-        assertEquals(DateHints(Hint.LATER, Hint.OK, Hint.OK), Dates.hints(LocalDate.of(2019, 8, 10), truth))
-        assertEquals(DateHints(Hint.EARLIER, Hint.EARLIER, Hint.EARLIER), Dates.hints(LocalDate.of(2020, 9, 20), truth))
-        assertEquals(DateHints(Hint.EARLIER, Hint.LATER, Hint.LATER), Dates.hints(LocalDate.of(2018, 1, 30), truth))
-        assertEquals(DateHints(Hint.OK, Hint.OK, Hint.OK), Dates.hints(truth, truth))
+        assertEquals(Verdict.TOO_EARLY, Dates.verdict(LocalDate.of(2019, 8, 13), truth))
+        assertEquals(Verdict.TOO_EARLY, Dates.verdict(LocalDate.of(2018, 12, 31), truth))
+        assertEquals(Verdict.TOO_LATE, Dates.verdict(LocalDate.of(2019, 8, 15), truth))
+        assertEquals(Verdict.TOO_LATE, Dates.verdict(LocalDate.of(2019, 9, 1), truth))
+        assertEquals(Verdict.EXACT, Dates.verdict(truth, truth))
+    }
+
+    @Test
+    fun earlierDayButLaterMonthIsTooLate() {
+        assertEquals(Verdict.TOO_LATE, Dates.verdict(LocalDate.of(2019, 9, 2), LocalDate.of(2019, 8, 14)))
     }
 
     @Test
     fun gapIsCountedInCalendarDays() {
         assertEquals(366, Dates.gapDays(LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1)))
         assertEquals(1, Dates.gapDays(LocalDate.of(2024, 3, 1), LocalDate.of(2024, 2, 29)))
-    }
-
-    @Test
-    fun revealWordsAreUppercaseFrench() {
-        assertEquals(listOf("14", "AOÛT", "2019"), Dates.words(LocalDate.of(2019, 8, 14)))
     }
 }

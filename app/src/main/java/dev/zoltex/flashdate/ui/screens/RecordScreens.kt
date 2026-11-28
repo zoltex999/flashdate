@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.zoltex.flashdate.domain.Dates
 import dev.zoltex.flashdate.domain.GameRecord
 import dev.zoltex.flashdate.domain.Stats
 import dev.zoltex.flashdate.domain.StatsSummary
@@ -41,26 +40,28 @@ import dev.zoltex.flashdate.ui.components.Glyph
 import dev.zoltex.flashdate.ui.components.IconTap
 import dev.zoltex.flashdate.ui.components.PhotoImage
 import dev.zoltex.flashdate.ui.components.TextTabs
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.body
 import dev.zoltex.flashdate.ui.theme.display
 
 @Composable
 fun StatsScreen(summary: StatsSummary, onBack: () -> Unit) {
+    val strings = LocalStrings.current
     Screen(Modifier.verticalScroll(rememberScrollState())) {
-        TitleBar("STATS", onBack)
+        TitleBar(strings.stats, onBack)
         BasicText(
             summary.average.toString(),
             style = display(80.sp, Neon.Accent),
-            modifier = Modifier.semantics { contentDescription = "Score moyen ${summary.average}" },
+            modifier = Modifier.semantics { contentDescription = strings.averageScore(summary.average) },
             maxLines = 1,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Tile("Parties", summary.games.toString(), Modifier.weight(1f), radius = 10.dp, valueSize = 22)
-            Tile("Meilleur", summary.best.toString(), Modifier.weight(1f), radius = 10.dp, valueSize = 22)
-            Tile("Écart", "${summary.medianGap} J", Modifier.weight(1f), radius = 10.dp, valueSize = 22)
+            Tile(strings.games, summary.games.toString(), Modifier.weight(1f), radius = 10.dp, valueSize = 22)
+            Tile(strings.best, summary.best.toString(), Modifier.weight(1f), radius = 10.dp, valueSize = 22)
+            Tile(strings.gap, "${summary.medianGap} ${strings.dayUnit}", Modifier.weight(1f), radius = 10.dp, valueSize = 22)
         }
-        SectionLabel("SCORES")
+        SectionLabel(strings.scores)
         val most = (summary.buckets.maxOrNull() ?: 0).coerceAtLeast(1)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Stats.BUCKET_LABELS.forEachIndexed { index, label ->
@@ -68,7 +69,7 @@ fun StatsScreen(summary: StatsSummary, onBack: () -> Unit) {
                 Bar(label, value.toString(), value / most.toFloat(), index < 3)
             }
         }
-        SectionLabel("MEILLEURES ANNÉES")
+        SectionLabel(strings.bestYears)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             summary.bestYears.forEach { (year, score) -> Bar(year.toString(), score.toString(), score / 100f, true) }
         }
@@ -100,8 +101,6 @@ private fun Bar(label: String, value: String, fraction: Float, accent: Boolean) 
     }
 }
 
-val HISTORY_TABS = listOf("RÉCENTES", "SCORE", "ANNÉE")
-
 fun sortHistory(games: List<GameRecord>, tab: Int): List<GameRecord> = when (tab) {
     1 -> games.sortedByDescending { it.score }
     2 -> games.sortedByDescending { it.trueDate }
@@ -110,9 +109,10 @@ fun sortHistory(games: List<GameRecord>, tab: Int): List<GameRecord> = when (tab
 
 @Composable
 fun HistoryScreen(games: List<GameRecord>, tab: Int, onTab: (Int) -> Unit, onOpen: (Long) -> Unit, onBack: () -> Unit) {
+    val strings = LocalStrings.current
     Screen {
-        TitleBar("HISTORIQUE", onBack)
-        TextTabs(HISTORY_TABS, tab, onTab)
+        TitleBar(strings.history, onBack)
+        TextTabs(strings.historyTabs, tab, onTab)
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -126,13 +126,14 @@ fun HistoryScreen(games: List<GameRecord>, tab: Int, onTab: (Int) -> Unit, onOpe
 
 @Composable
 private fun Thumbnail(game: GameRecord, onClick: () -> Unit) {
+    val description = LocalStrings.current.scoreAndYear(game.score, game.trueDate.year)
     Box(
         Modifier
             .aspectRatio(3f / 4f)
             .clip(RoundedCornerShape(9.dp))
             .background(Neon.Surface)
             .clickable(role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = "Score ${game.score}, ${game.trueDate.year}" },
+            .clearAndSetSemantics { contentDescription = description },
     ) {
         PhotoImage(game.photoId, "", Modifier.fillMaxSize())
         Row(
@@ -152,9 +153,11 @@ private fun Thumbnail(game: GameRecord, onClick: () -> Unit) {
 
 @Composable
 fun PlayedPhotoScreen(game: GameRecord, onBack: () -> Unit) {
+    val strings = LocalStrings.current
+    val stamp = strings.stampWords(game.trueDate)
     Screen {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconTap(Glyph.Close, "Fermer", onBack, Modifier.offset(x = (-13).dp))
+            IconTap(Glyph.Close, strings.close, onBack, Modifier.offset(x = (-13).dp))
         }
         Box(
             Modifier
@@ -163,12 +166,12 @@ fun PlayedPhotoScreen(game: GameRecord, onBack: () -> Unit) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(Neon.Surface),
         ) {
-            PhotoImage(game.photoId, "Photo jouée", Modifier.fillMaxSize())
+            PhotoImage(game.photoId, strings.playedPhoto, Modifier.fillMaxSize())
             DateStamp(
-                Dates.words(game.trueDate),
+                stamp,
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .clearAndSetSemantics { contentDescription = Dates.words(game.trueDate).joinToString(" ") },
+                    .clearAndSetSemantics { contentDescription = stamp.joinToString(" ") },
             )
         }
         ScoreLine(game.score, game.score)

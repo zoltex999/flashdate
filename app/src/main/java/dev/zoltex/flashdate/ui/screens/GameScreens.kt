@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.zoltex.flashdate.domain.Dates
 import dev.zoltex.flashdate.domain.WheelDate
 import dev.zoltex.flashdate.ui.components.ButtonGrid
 import dev.zoltex.flashdate.ui.components.ButtonKind
@@ -47,17 +46,18 @@ import dev.zoltex.flashdate.ui.components.DateStamp
 import dev.zoltex.flashdate.ui.components.DateWheels
 import dev.zoltex.flashdate.ui.components.FullscreenPhoto
 import dev.zoltex.flashdate.ui.components.Glyph
-import dev.zoltex.flashdate.ui.components.HintRow
-import dev.zoltex.flashdate.ui.components.HintTrail
 import dev.zoltex.flashdate.ui.components.IconTap
 import dev.zoltex.flashdate.ui.components.NeonButton
 import dev.zoltex.flashdate.ui.components.NeonToast
 import dev.zoltex.flashdate.ui.components.PhotoImage
 import dev.zoltex.flashdate.ui.components.Pips
 import dev.zoltex.flashdate.ui.components.ShareSheet
+import dev.zoltex.flashdate.ui.components.VerdictLine
+import dev.zoltex.flashdate.ui.components.VerdictTrail
 import dev.zoltex.flashdate.ui.components.dimmedFilter
 import dev.zoltex.flashdate.ui.game.GameUi
 import dev.zoltex.flashdate.ui.game.Phase
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
 import kotlinx.coroutines.delay
@@ -81,11 +81,12 @@ fun GameScreen(
     onRetry: () -> Unit,
     onPhotoError: () -> Unit,
 ) {
+    val strings = LocalStrings.current
     var zoomed by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Neon.Background)) {
         Screen {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconTap(Glyph.Close, "Quitter la partie", onClose, Modifier.offset(x = (-13).dp))
+                IconTap(Glyph.Close, strings.quitGame, onClose, Modifier.offset(x = (-13).dp))
                 Box(Modifier.weight(1f))
                 Pips(ui.pips)
             }
@@ -98,13 +99,13 @@ fun GameScreen(
                     .combinedClickable(
                         onClick = {},
                         onLongClick = { if (ui.photo != null) zoomed = true },
-                        onLongClickLabel = "Agrandir la photo",
+                        onLongClickLabel = strings.zoomPhoto,
                     ),
             ) {
                 if (ui.photo != null) {
                     PhotoImage(
                         photoId = ui.photo.id,
-                        description = "Photo à dater",
+                        description = strings.photoToDate,
                         modifier = Modifier.fillMaxSize(),
                         onError = onPhotoError,
                     )
@@ -118,19 +119,19 @@ fun GameScreen(
                 onChange = onWheel,
             )
             if (ui.phase == Phase.AFTER) {
-                if (showHints) ui.hints.lastOrNull()?.let { HintRow(it, Modifier.offset(y = (-4).dp)) }
+                if (showHints) ui.verdicts.lastOrNull()?.let { VerdictLine(it) }
                 ButtonGrid(
                     listOf(
-                        ButtonSpec("GARDER ${ui.pending}", ButtonKind.Secondary, onKeep),
-                        ButtonSpec("RETENTER", ButtonKind.Primary, onRetry),
+                        ButtonSpec(strings.keep(ui.pending), ButtonKind.Secondary, onKeep),
+                        ButtonSpec(strings.retry, ButtonKind.Primary, onRetry),
                     ),
                 )
             } else {
-                NeonButton("VALIDER", onValidate)
+                NeonButton(strings.validate, onValidate)
             }
         }
         NeonToast(
-            text = "PHOTO SUPPRIMÉE, NOUVELLE PHOTO",
+            text = strings.photoDeleted,
             visible = ui.toast,
             modifier = Modifier.statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp),
         )
@@ -151,6 +152,7 @@ fun RevealScreen(
     onReplay: () -> Unit,
 ) {
     val photo = ui.photo ?: return
+    val strings = LocalStrings.current
     val still = LocalInspectionMode.current
     val view = LocalView.current
     val buzz by rememberUpdatedState(haptics)
@@ -190,29 +192,30 @@ fun RevealScreen(
                     .background(Neon.Surface),
             ) {
                 val progress = develop.value
+                val stamp = strings.stampWords(photo.date)
                 PhotoImage(
                     photoId = photo.id,
-                    description = "Photo révélée",
+                    description = strings.revealedPhoto,
                     modifier = Modifier.fillMaxSize(),
                     colorFilter = if (progress < 1f) dimmedFilter(0.2f + 0.8f * progress, progress) else null,
                 )
                 DateStamp(
-                    words = Dates.words(photo.date),
+                    words = stamp,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .graphicsLayer { alpha = (words[0].value * 3f).coerceAtMost(1f) }
-                        .clearAndSetSemantics { contentDescription = Dates.words(photo.date).joinToString(" ") },
+                        .clearAndSetSemantics { contentDescription = stamp.joinToString(" ") },
                     wordOffset = { 1.1f * (1f - words[it].value) },
                     wordAlpha = { words[it].value },
                 )
             }
             ScoreLine(counter.value.roundToInt(), ui.score)
-            HintTrail(ui.hints)
+            VerdictTrail(ui.verdicts)
             ButtonGrid(
                 listOf(
-                    ButtonSpec("PARTAGER", ButtonKind.Secondary, onShare),
-                    ButtonSpec("ACCUEIL", ButtonKind.Secondary, onHome),
-                    ButtonSpec("REJOUER", ButtonKind.Primary, onReplay),
+                    ButtonSpec(strings.share, ButtonKind.Secondary, onShare),
+                    ButtonSpec(strings.home, ButtonKind.Secondary, onHome),
+                    ButtonSpec(strings.replay, ButtonKind.Primary, onReplay),
                 ),
             )
         }
@@ -222,11 +225,12 @@ fun RevealScreen(
 
 @Composable
 fun ScoreLine(shown: Int, final: Int, modifier: Modifier = Modifier) {
+    val description = LocalStrings.current.scoreOutOf(final)
     Row(
         modifier
             .fillMaxWidth()
             .padding(top = 4.dp)
-            .clearAndSetSemantics { contentDescription = "Score $final sur 100" },
+            .clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
     ) {
         BasicText(shown.toString(), style = display(84.sp, Neon.Accent), modifier = Modifier.alignByBaseline(), maxLines = 1)

@@ -4,11 +4,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,16 +25,21 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.zoltex.flashdate.domain.DateHints
-import dev.zoltex.flashdate.domain.Hint
+import androidx.compose.ui.unit.sp
+import dev.zoltex.flashdate.domain.Verdict
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
+import dev.zoltex.flashdate.ui.theme.display
 
 enum class Glyph(val box: Float) {
-    Close(24f), Back(24f), Later(24f), Earlier(24f), Check(24f),
+    Close(24f), Back(24f), Check(24f),
     Lock(48f), Few(48f), Clock(48f), Part(48f),
 }
 
@@ -69,8 +75,6 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
             line(2.6f, 18f to 6f, 6f to 18f)
         }
         Glyph.Back -> line(2.6f, 15f to 5f, 8f to 12f, 15f to 19f)
-        Glyph.Later -> line(3.2f, 6f to 15f, 12f to 9f, 18f to 15f)
-        Glyph.Earlier -> line(3.2f, 6f to 9f, 12f to 15f, 18f to 9f)
         Glyph.Check -> line(3.2f, 5f to 12.5f, 9.5f to 17f, 19f to 7.5f)
         Glyph.Lock -> {
             frame(7f, 9f, 34f, 28f, 4f)
@@ -96,58 +100,37 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
     }
 }
 
-private fun Hint.glyph() = when (this) {
-    Hint.LATER -> Glyph.Later
-    Hint.EARLIER -> Glyph.Earlier
-    Hint.OK -> Glyph.Check
-}
-
-private fun Hint.spoken() = when (this) {
-    Hint.LATER -> "plus tard"
-    Hint.EARLIER -> "plus tôt"
-    Hint.OK -> "bon"
-}
-
-fun DateHints.spoken() = "Jour ${day.spoken()}, mois ${month.spoken()}, année ${year.spoken()}"
-
 @Composable
-fun HintChip(hint: Hint, width: Dp, height: Dp, icon: Dp, modifier: Modifier = Modifier) {
-    val ok = hint == Hint.OK
-    Box(
-        modifier
-            .size(width, height)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (ok) Neon.Accent else Neon.HintBox),
-        contentAlignment = Alignment.Center,
-    ) {
-        LineIcon(hint.glyph(), if (ok) Neon.OnAccent else Neon.Ink, Modifier.size(icon))
-    }
+fun VerdictLine(verdict: Verdict, modifier: Modifier = Modifier) {
+    BasicText(
+        text = LocalStrings.current.verdict(verdict),
+        style = display(25.sp, Neon.Accent).copy(textAlign = TextAlign.Center),
+        maxLines = 1,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
-fun HintRow(hints: DateHints, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = hints.spoken() }) {
-        listOf(0.8f to hints.day, 1.2f to hints.month, 1f to hints.year).forEach { (weight, hint) ->
-            Box(Modifier.weight(weight), contentAlignment = Alignment.Center) {
-                HintChip(hint, 30.dp, 24.dp, 15.dp)
-            }
-        }
-    }
-}
-
-@Composable
-fun HintTrail(trail: List<DateHints>, modifier: Modifier = Modifier) {
-    Column(
+fun VerdictTrail(verdicts: List<Verdict>, modifier: Modifier = Modifier) {
+    val strings = LocalStrings.current
+    Row(
         modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        trail.forEachIndexed { index, hints ->
-            Row(
-                Modifier.clearAndSetSemantics { contentDescription = "Essai ${index + 1} : ${hints.spoken()}" },
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verdicts.forEachIndexed { index, verdict ->
+            val exact = verdict == Verdict.EXACT
+            Box(
+                Modifier
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(if (exact) Neon.Accent else Neon.HintBox)
+                    .padding(horizontal = 9.dp)
+                    .clearAndSetSemantics { contentDescription = "${strings.attemptOf(index + 1)} : ${strings.verdict(verdict)}" },
+                contentAlignment = Alignment.Center,
             ) {
-                listOf(hints.day, hints.month, hints.year).forEach { HintChip(it, 24.dp, 24.dp, 14.dp) }
+                BasicText(strings.verdict(verdict), style = display(13.sp, if (exact) Neon.OnAccent else Neon.Ink), maxLines = 1)
             }
         }
     }

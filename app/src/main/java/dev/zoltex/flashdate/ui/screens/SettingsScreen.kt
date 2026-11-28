@@ -20,6 +20,8 @@ import dev.zoltex.flashdate.ui.components.ConfirmDialog
 import dev.zoltex.flashdate.ui.components.DangerButton
 import dev.zoltex.flashdate.ui.components.StepSlider
 import dev.zoltex.flashdate.ui.components.ToggleRow
+import dev.zoltex.flashdate.ui.components.ValueRow
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 
 @Composable
@@ -32,13 +34,16 @@ fun SettingsScreen(
     onMinAge: (Int) -> Unit,
     onVibrations: (Boolean) -> Unit,
     onHints: (Boolean) -> Unit,
+    onLanguage: () -> Unit,
     onErase: () -> Unit,
     onConfirmErase: () -> Unit,
     onDismissErase: () -> Unit,
 ) {
+    val strings = LocalStrings.current
+    val ageLabel = strings.ageLabels[prefs.minAgeStep]
     Box(Modifier.fillMaxSize()) {
         Screen {
-            TitleBar("RÉGLAGES", onBack)
+            TitleBar(strings.settings, onBack)
             Column(
                 Modifier
                     .weight(1f)
@@ -46,7 +51,7 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (albums.isNotEmpty()) {
-                    SectionLabel("ALBUMS")
+                    SectionLabel(strings.albums)
                     Group {
                         albums.forEachIndexed { index, album ->
                             if (index > 0) Separator()
@@ -59,17 +64,19 @@ fun SettingsScreen(
                         }
                     }
                 }
-                SectionLabel("ÂGE MINIMUM · ${prefs.minAgeLabel}")
-                StepSlider(prefs.minAgeStep, Prefs.MIN_AGE_MONTHS.size, prefs.minAgeLabel, onMinAge)
+                SectionLabel("${strings.minAge} · $ageLabel")
+                StepSlider(prefs.minAgeStep, Prefs.MIN_AGE_MONTHS.size, ageLabel, onMinAge)
                 Group {
-                    ToggleRow("Vibrations", prefs.vibrations, onVibrations)
+                    ToggleRow(strings.vibrations, prefs.vibrations, onVibrations)
                     Separator()
-                    ToggleRow("Indices", prefs.hints, onHints)
+                    ToggleRow(strings.hints, prefs.hints, onHints)
+                    Separator()
+                    ValueRow(strings.language, prefs.language.label, onLanguage)
                 }
             }
-            DangerButton("TOUT EFFACER", onErase)
+            DangerButton(strings.eraseAll, onErase)
         }
-        if (confirming) ConfirmDialog("TOUT EFFACER ?", "EFFACER", onConfirmErase, onDismissErase)
+        if (confirming) ConfirmDialog(strings.eraseQuestion, strings.erase, onConfirmErase, onDismissErase)
     }
 }
 

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
 import coil3.compose.AsyncImage
 import dev.zoltex.flashdate.data.photoUri
+import dev.zoltex.flashdate.ui.theme.LocalStrings
 import dev.zoltex.flashdate.ui.theme.Neon
 import dev.zoltex.flashdate.ui.theme.display
 
@@ -215,7 +216,7 @@ fun FullscreenPhoto(photoId: Long?, onClose: () -> Unit) {
     ) {
         PhotoImage(
             photoId = photoId,
-            description = "Photo en plein écran",
+            description = LocalStrings.current.fullscreenPhoto,
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
@@ -226,6 +227,6 @@ fun FullscreenPhoto(photoId: Long?, onClose: () -> Unit) {
                     translationY = offset.y
                 },
         )
-        IconTap(Glyph.Close, "Fermer", onClose, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp))
+        IconTap(Glyph.Close, LocalStrings.current.close, onClose, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp))
     }
 }
