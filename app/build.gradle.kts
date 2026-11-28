@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
 }
 
 android {
@@ -16,12 +23,21 @@ android {
         applicationId = "dev.zoltex.flashdate"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.0"
     }
 
     androidResources {
         localeFilters += listOf("en", "de", "fr")
+    }
+
+    signingConfigs {
+        create("release") {
+            keystore.getProperty("storeFile")?.let { storeFile = file(it) }
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -29,6 +45,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -49,6 +66,15 @@ android {
 
 ksp {
     arg("room.generateKotlin", "true")
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        if (!keystoreFile.exists()) {
+            throw GradleException("keystore.properties introuvable à la racine du projet. Copie keystore.properties.example vers keystore.properties et remplis-le : le build release ne se signe jamais avec la clé debug.")
+        }
+    }
 }
 
 dependencies {

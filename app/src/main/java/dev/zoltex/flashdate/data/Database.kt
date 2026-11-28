@@ -72,7 +72,7 @@ interface GameDao {
     suspend fun clear()
 }
 
-@Database(entities = [PhotoEntity::class, GameEntity::class], version = 1, exportSchema = false)
+@Database(entities = [PhotoEntity::class, GameEntity::class], version = 1, exportSchema = true)
 abstract class FlashdateDatabase : RoomDatabase() {
     abstract fun photos(): PhotoDao
     abstract fun games(): GameDao
