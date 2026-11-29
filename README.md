@@ -6,6 +6,8 @@
 
 **Un jeu Android qui tire une photo de la galerie et fait deviner sa date de prise de vue.**
 
+Une photo est tirée au hasard dans la galerie, puis sa date se retrouve avec trois roues, en trois essais au plus, pour un score sur 100. Sans compte, sans publicité : les photos restent sur l'appareil.
+
 [![Version](https://img.shields.io/github/v/release/zoltex999/flashdate?label=version&color=FF4F8A)](https://github.com/zoltex999/flashdate/releases)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
