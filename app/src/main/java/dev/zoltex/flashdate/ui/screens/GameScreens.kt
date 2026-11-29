@@ -65,7 +65,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GameScreen(

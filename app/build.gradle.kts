@@ -69,7 +69,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+tasks.matching { it.name == "packageRelease" || it.name == "bundleRelease" }.configureEach {
     doFirst {
         if (!keystoreFile.exists()) {
             throw GradleException("keystore.properties introuvable à la racine du projet. Copie keystore.properties.example vers keystore.properties et remplis-le : le build release ne se signe jamais avec la clé debug.")

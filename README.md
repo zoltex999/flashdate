@@ -32,10 +32,14 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot"
 ```
 
 ```powershell
-.\gradlew.bat assembleDebug
+.\gradlew.bat assembleRelease
 ```
 
-L'APK est produit dans `app\build\outputs\apk\debug\app-debug.apk`.
+L'APK est produit dans `app\build\outputs\apk\release\app-release.apk`. Le build release lit `keystore.properties` à la racine (voir `keystore.properties.example`) et échoue sans lui. Il ne se signe jamais avec la clé debug.
+
+Pour qu'une mise à jour s'installe par-dessus l'ancienne version sans perte de données, garde toujours le même keystore et augmente `versionCode` dans `app/build.gradle.kts`. L'app ne se met jamais à jour toute seule : on installe la nouvelle version à la main.
+
+Pour un build de test : `.\gradlew.bat assembleDebug`. Un APK debug ne s'installe pas par-dessus un APK release, ni l'inverse.
 
 ## Permissions
 

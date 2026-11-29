@@ -52,7 +52,6 @@ import dev.zoltex.flashdate.ui.theme.body
 import dev.zoltex.flashdate.ui.theme.display
 import dev.zoltex.flashdate.ui.theme.stringsFor
 
-
 private val HeroFilter = dimmedFilter(0.55f)
 
 @Composable
