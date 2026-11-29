@@ -22,8 +22,8 @@ class Strings(
     val keepPrefix: String,
     val retry: String,
     val photoDeleted: String,
-    val tooEarly: String,
-    val tooLate: String,
+    val photoNewer: String,
+    val photoOlder: String,
     val exact: String,
     val share: String,
     val home: String,
@@ -78,8 +78,8 @@ class Strings(
     val scoreAndYear: (Int, Int) -> String,
 ) {
     fun verdict(verdict: Verdict) = when (verdict) {
-        Verdict.TOO_EARLY -> tooEarly
-        Verdict.TOO_LATE -> tooLate
+        Verdict.TOO_EARLY -> photoNewer
+        Verdict.TOO_LATE -> photoOlder
         Verdict.EXACT -> exact
     }
 
@@ -106,8 +106,8 @@ val English = Strings(
     keepPrefix = "KEEP",
     retry = "RETRY",
     photoDeleted = "PHOTO DELETED, NEW PHOTO",
-    tooEarly = "TOO EARLY",
-    tooLate = "TOO LATE",
+    photoNewer = "NEWER",
+    photoOlder = "OLDER",
     exact = "EXACT",
     share = "SHARE",
     home = "HOME",
@@ -178,8 +178,8 @@ val German = Strings(
     keepPrefix = "BEHALTEN",
     retry = "NOCHMAL",
     photoDeleted = "FOTO GELÖSCHT, NEUES FOTO",
-    tooEarly = "ZU FRÜH",
-    tooLate = "ZU SPÄT",
+    photoNewer = "NEUER",
+    photoOlder = "ÄLTER",
     exact = "GENAU",
     share = "TEILEN",
     home = "START",
@@ -250,8 +250,8 @@ val French = Strings(
     keepPrefix = "GARDER",
     retry = "RETENTER",
     photoDeleted = "PHOTO SUPPRIMÉE, NOUVELLE PHOTO",
-    tooEarly = "TROP TÔT",
-    tooLate = "TROP TARD",
+    photoNewer = "PLUS RÉCENTE",
+    photoOlder = "PLUS ANCIENNE",
     exact = "EXACT",
     share = "PARTAGER",
     home = "ACCUEIL",
