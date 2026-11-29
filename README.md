@@ -33,7 +33,7 @@ Une photo est tirée au hasard dans la galerie. Le joueur indique le jour, le mo
 
 ## Confidentialité
 
-<img src="docs/media/icons/lock.svg" width="32" alt="" align="left">
+<img src="docs/media/icons/lock.svg" width="44" alt="" align="left">
 
 Aucun compte, aucune publicité, aucune télémétrie et aucune permission Internet. Les photos sont uniquement lues sur le téléphone, jamais copiées ni envoyées : l'index (date, dimensions, dossier, empreinte d'image) et l'historique des parties restent dans une base locale, exclue de la sauvegarde Android. Permissions demandées : accès aux photos, complet ou limité aux photos choisies, et vibration.
 
