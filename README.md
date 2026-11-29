@@ -17,6 +17,8 @@ Une photo est tirée au hasard dans la galerie, puis sa date se retrouve avec tr
 
 https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
 
+# [Installer](https://github.com/zoltex999/flashdate/releases/download/v1.0.1/Flashdate.apk)
+
 </div>
 
 ## Fonctionnalités
