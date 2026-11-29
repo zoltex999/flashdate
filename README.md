@@ -64,3 +64,5 @@ Kotlin, Jetpack Compose, Navigation Compose, Room, Coil, AndroidX ExifInterface,
 ## Licences
 
 Code sous [licence PolyForm Noncommercial 1.0.0](LICENSE.md) : utilisation, modification et partage libres, sauf à des fins commerciales. Polices [Big Shoulders Display](app/src/main/res/raw/ofl_big_shoulders_display.txt) et [Inter Tight](app/src/main/res/raw/ofl_inter_tight.txt) sous SIL Open Font License 1.1.
+
+The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). Android est une marque de Google LLC.
