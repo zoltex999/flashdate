@@ -29,14 +29,14 @@ Une photo est tirée au hasard dans la galerie. Le joueur indique le jour, le mo
 ## Fonctionnalités
 
 <table>
-<tr><td width="48" align="center"><img src="docs/media/icons/attempts.svg" width="32" alt=""></td><td><b>Trois essais.</b> Après chaque essai, le joueur garde son score ou retente avec une pénalité : ×0,85 au deuxième essai, ×0,7 au troisième.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/hint.svg" width="32" alt=""></td><td><b>Indice sans ambiguïté.</b> PLUS RÉCENTE ou PLUS ANCIENNE indique où se situe la photo par rapport à la date proposée.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/score.svg" width="32" alt=""></td><td><b>Score sur 100.</b> Une part de proximité selon l'écart en jours, plus un bonus pour le bon mois et pour la bonne année. Seule la date exacte vaut 100.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/history.svg" width="32" alt=""></td><td><b>Tirage pondéré.</b> Les photos anciennes sortent plus souvent, et les périodes déjà jouées récemment sont évitées.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/camera.svg" width="32" alt=""></td><td><b>Vraies photos uniquement.</b> Seules les photos avec une date EXIF et un appareil sont retenues. Les captures d'écran, les images de messageries et les doublons sont exclus.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/stats.svg" width="32" alt=""></td><td><b>Statistiques et historique.</b> Moyenne, meilleur score, écart médian, meilleures années.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/language.svg" width="32" alt=""></td><td><b>Trois langues.</b> Français, anglais et allemand.</td></tr>
-<tr><td width="48" align="center"><img src="docs/media/icons/offline.svg" width="32" alt=""></td><td><b>Entièrement local.</b> Aucune permission Internet, aucun compte, aucune copie des photos.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/attempts.svg" width="32" alt=""></td><td><b>Trois essais</b><br>Après chaque essai, le joueur garde son score ou retente avec une pénalité : ×0,85 au deuxième essai, ×0,7 au troisième.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/hint.svg" width="32" alt=""></td><td><b>Indice sans ambiguïté</b><br>PLUS RÉCENTE ou PLUS ANCIENNE indique où se situe la photo par rapport à la date proposée.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/score.svg" width="32" alt=""></td><td><b>Score sur 100</b><br>Une part de proximité selon l'écart en jours, plus un bonus pour le bon mois et pour la bonne année. Seule la date exacte vaut 100.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/history.svg" width="32" alt=""></td><td><b>Tirage pondéré</b><br>Les photos anciennes sortent plus souvent, et les périodes déjà jouées récemment sont évitées.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/camera.svg" width="32" alt=""></td><td><b>Vraies photos uniquement</b><br>Seules les photos avec une date EXIF et un appareil sont retenues. Les captures d'écran, les images de messageries et les doublons sont exclus.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/stats.svg" width="32" alt=""></td><td><b>Statistiques et historique</b><br>Moyenne, meilleur score, écart médian, meilleures années.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/language.svg" width="32" alt=""></td><td><b>Trois langues</b><br>Français, anglais et allemand.</td></tr>
+<tr><td width="56" align="center"><img src="docs/media/icons/offline.svg" width="32" alt=""></td><td><b>Entièrement local</b><br>Aucune permission Internet, aucun compte, aucune copie des photos.</td></tr>
 </table>
 
 ## Installation
