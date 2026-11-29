@@ -11,14 +11,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Hors ligne](https://img.shields.io/badge/hors%20ligne-100%25-black)
 
-<table>
-<tr>
-<td width="25%"><img src="docs/media/home.png" alt="Accueil : nombre de photos jouables, dernier score et moyenne"></td>
-<td width="25%"><img src="docs/media/guess.png" alt="Partie : la photo, les roues jour, mois et année, et l'indice plus récente"></td>
-<td width="25%"><img src="docs/media/reveal.png" alt="Révélation : la date réelle sur la photo et le score sur 100"></td>
-<td width="25%"><img src="docs/media/stats.png" alt="Statistiques : parties, meilleur score, écart médian et répartition des scores"></td>
-</tr>
-</table>
+https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
 
 </div>
 
