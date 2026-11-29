@@ -8,8 +8,10 @@
 
 [![Version](https://img.shields.io/github/v/release/zoltex999/flashdate?label=version&color=FF4F8A)](https://github.com/zoltex999/flashdate/releases)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose&logoColor=white)
 ![Hors ligne](https://img.shields.io/badge/hors%20ligne-100%25-black)
+[![Licence](https://img.shields.io/badge/licence-PolyForm%20NC-lightgrey)](LICENSE.md)
 
 https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
 
