@@ -15,9 +15,11 @@ Une photo est tirée au hasard dans la galerie, puis sa date se retrouve avec tr
 ![Hors ligne](https://img.shields.io/badge/hors%20ligne-100%25-black)
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20NC-lightgrey)](LICENSE.md)
 
-https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
+<br>
+<a href="https://github.com/zoltex999/flashdate/releases/latest/download/Flashdate.apk"><img src="docs/install.svg" width="350" alt="Installer Flashdate"></a>
+<br>
 
-# [Installer](https://github.com/zoltex999/flashdate/releases/download/v1.0.1/Flashdate.apk)
+https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
 
 </div>
 
