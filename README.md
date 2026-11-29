@@ -29,14 +29,13 @@ Une photo est tirée au hasard dans la galerie. Le joueur indique le jour, le mo
 <tr><td width="56" align="center"><img src="docs/media/icons/camera.svg" width="32" alt=""></td><td><b>Vraies photos uniquement</b><br>Seules les photos avec une date EXIF et un appareil sont retenues. Les captures d'écran, les images de messageries et les doublons sont exclus.</td></tr>
 <tr><td width="56" align="center"><img src="docs/media/icons/stats.svg" width="32" alt=""></td><td><b>Statistiques et historique</b><br>Moyenne, meilleur score, écart médian, meilleures années.</td></tr>
 <tr><td width="56" align="center"><img src="docs/media/icons/language.svg" width="32" alt=""></td><td><b>Trois langues</b><br>Français, anglais et allemand.</td></tr>
-<tr><td width="56" align="center"><img src="docs/media/icons/offline.svg" width="32" alt=""></td><td><b>Entièrement local</b><br>Aucune permission Internet, aucun compte, aucune copie des photos.</td></tr>
 </table>
 
 ## Confidentialité
 
-<img src="docs/media/icons/offline.svg" width="32" alt="" align="left">
+<img src="docs/media/icons/lock.svg" width="32" alt="" align="left">
 
-Aucun compte, aucune publicité, aucune télémétrie et aucune permission Internet. Les photos sont lues sur place et jamais copiées : seuls leur date, leurs dimensions, leur dossier et une empreinte d'image restent dans une base locale, avec l'historique des parties, et la sauvegarde Android est désactivée. Permissions demandées : accès aux photos (complet ou limité aux photos choisies) et vibration.
+Aucun compte, aucune publicité, aucune télémétrie et aucune permission Internet. Les photos sont uniquement lues sur le téléphone, jamais copiées ni envoyées : l'index (date, dimensions, dossier, empreinte d'image) et l'historique des parties restent dans une base locale, exclue de la sauvegarde Android. Permissions demandées : accès aux photos, complet ou limité aux photos choisies, et vibration.
 
 ## Installation
 
@@ -59,3 +58,11 @@ Le build release lit `keystore.properties` à la racine (voir `keystore.properti
 ## Fonctionnement
 
 L'app lit MediaStore et indexe dans une base Room locale les photos qui ont une date `DateTimeOriginal`. Les rafales prises à moins de 10 minutes d'intervalle sont regroupées, et les quasi-doublons sont filtrés par dHash. Il faut au moins 15 photos jouables. La proximité vaut au plus 70 points et diminue avec l'écart en jours, avec une tolérance d'autant plus grande que la photo est ancienne. La bonne année ajoute 20 points, le bon mois 10.
+
+## Stack technique
+
+Kotlin, Jetpack Compose, Navigation Compose, Room, Coil, AndroidX ExifInterface, Kotlin Coroutines.
+
+## Licences
+
+Code sous [licence MIT](LICENSE). Polices [Big Shoulders Display](app/src/main/res/raw/ofl_big_shoulders_display.txt) et [Inter Tight](app/src/main/res/raw/ofl_inter_tight.txt) sous SIL Open Font License 1.1.
