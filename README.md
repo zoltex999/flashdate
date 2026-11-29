@@ -15,10 +15,6 @@ https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
 
 </div>
 
-## Principe
-
-Une photo est tirée au hasard dans la galerie. Le joueur indique le jour, le mois et l'année avec trois roues, en trois essais au plus, et obtient un score sur 100.
-
 ## Fonctionnalités
 
 <table>
@@ -54,10 +50,6 @@ Prérequis : JDK 17 ou plus récent et SDK Android 37.2.
 ```
 
 Le build release lit `keystore.properties` à la racine (voir `keystore.properties.example`) et échoue sans ce fichier. Pour qu'une mise à jour s'installe par-dessus, il faut conserver le même keystore et augmenter `versionCode`. Pour un build de test : `.\gradlew.bat assembleDebug`.
-
-## Fonctionnement
-
-L'app lit MediaStore et indexe dans une base Room locale les photos qui ont une date `DateTimeOriginal`. Les rafales prises à moins de 10 minutes d'intervalle sont regroupées, et les quasi-doublons sont filtrés par dHash. Il faut au moins 15 photos jouables. La proximité vaut au plus 70 points et diminue avec l'écart en jours, avec une tolérance d'autant plus grande que la photo est ancienne. La bonne année ajoute 20 points, le bon mois 10.
 
 ## Stack technique
 
