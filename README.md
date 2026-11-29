@@ -4,7 +4,7 @@
 
 # Flashdate
 
-**Un jeu Android qui tire une photo de la galerie et fait deviner sa date de prise de vue.**
+**Un jeu Android™ qui tire une photo de la galerie et fait deviner sa date de prise de vue.**
 
 Une photo est tirée au hasard dans la galerie, puis sa date se retrouve avec trois roues, en trois essais au plus, pour un score sur 100. Sans compte, sans publicité : les photos restent sur l'appareil.
 
@@ -65,4 +65,6 @@ Kotlin, Jetpack Compose, Navigation Compose, Room, Coil, AndroidX ExifInterface,
 
 Code sous [licence PolyForm Noncommercial 1.0.0](LICENSE.md) : utilisation, modification et partage libres, sauf à des fins commerciales. Polices [Big Shoulders Display](app/src/main/res/raw/ofl_big_shoulders_display.txt) et [Inter Tight](app/src/main/res/raw/ofl_inter_tight.txt) sous SIL Open Font License 1.1.
 
-The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). Android est une marque de Google LLC.
+Android est une marque de Google LLC.
+
+Le robot Android est reproduit ou modifié à partir d'un travail créé et partagé par Google, et utilisé selon les termes de la licence [Creative Commons 3.0 Attribution](https://creativecommons.org/licenses/by/3.0/).
