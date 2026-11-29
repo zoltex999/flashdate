@@ -32,6 +32,12 @@ Une photo est tirée au hasard dans la galerie. Le joueur indique le jour, le mo
 <tr><td width="56" align="center"><img src="docs/media/icons/offline.svg" width="32" alt=""></td><td><b>Entièrement local</b><br>Aucune permission Internet, aucun compte, aucune copie des photos.</td></tr>
 </table>
 
+## Confidentialité
+
+<img src="docs/media/icons/offline.svg" width="32" alt="" align="left">
+
+Aucun compte, aucune publicité, aucune télémétrie et aucune permission Internet. Les photos sont lues sur place et jamais copiées : seuls leur date, leurs dimensions, leur dossier et une empreinte d'image restent dans une base locale, avec l'historique des parties, et la sauvegarde Android est désactivée. Permissions demandées : accès aux photos (complet ou limité aux photos choisies) et vibration.
+
 ## Installation
 
 1. Télécharger `Flashdate.apk` depuis la [dernière release](https://github.com/zoltex999/flashdate/releases/latest) sur le téléphone (Android 10 ou plus récent).
