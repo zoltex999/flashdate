@@ -19,7 +19,7 @@ Une photo est tirée au hasard dans la galerie, puis sa date se retrouve avec tr
 <a href="https://github.com/zoltex999/flashdate/releases/latest/download/Flashdate.apk"><img src="docs/install.svg" width="350" alt="Installer Flashdate"></a>
 <br>
 
-https://github.com/user-attachments/assets/525c8644-ad10-4ba0-936b-e847947a2d78
+<img src="docs/media/store/strip.png" width="100%" alt="Dater les photos de la galerie en trois essais, un indice plus récente ou plus ancienne après chaque essai, et un score sur 100 selon l'écart avec la date réelle">
 
 </div>
 
